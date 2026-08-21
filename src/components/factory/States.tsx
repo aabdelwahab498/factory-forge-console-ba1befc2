@@ -45,12 +45,17 @@ export function ErrorState({
   const notConfigured = error instanceof FactoryApiError && error.code === "not_configured";
   const unreachable = error instanceof FactoryApiError && error.code === "unreachable";
   const heading =
-    title ?? (notConfigured ? "Factory not configured" : unreachable ? "Factory unavailable" : "Request failed");
+    title ??
+    (notConfigured
+      ? "Factory backend not configured"
+      : unreachable
+        ? "Factory backend unavailable"
+        : "Factory request failed");
   const message = notConfigured
-    ? "No Factory Control Plane URL is configured for this Console."
+    ? "No Factory backend URL is configured for this Console, so no data can be shown."
     : unreachable
-      ? "The Factory Control Plane could not be reached."
-      : "The Factory returned an error while handling this request.";
+      ? "The Console could not reach the Universal AI Software Factory. Check the backend connection and try again."
+      : "The Factory backend returned an error while handling this request. Nothing is shown in its place.";
 
   return (
     <div
@@ -71,7 +76,7 @@ export function ErrorState({
       {onRetry && (
         <Button variant="outline" size="sm" onClick={onRetry}>
           <RefreshCw className="size-3.5" aria-hidden="true" />
-          Retry connection
+          Retry
         </Button>
       )}
     </div>

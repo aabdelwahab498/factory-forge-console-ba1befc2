@@ -1,21 +1,25 @@
-import { DATA_SOURCE } from "@/api/client";
+import { IS_CONFIGURED } from "@/api/client";
 import { StatusBadge } from "./StatusBadge";
 
-/** Makes it impossible to mistake development fixtures for live Factory data. */
+/** Shows whether a real Factory backend is configured. There is no demo mode. */
 export function DataModeBadge({ className }: { className?: string }) {
-  return DATA_SOURCE === "live" ? (
+  return IS_CONFIGURED ? (
     <StatusBadge tone="success" label="Live Factory" className={className} />
   ) : (
-    <StatusBadge tone="warning" label="Demo data" dot={false} className={className} />
+    <StatusBadge tone="danger" label="Backend not configured" dot={false} className={className} />
   );
 }
 
-export function DemoNotice({ context }: { context: string }) {
-  if (DATA_SOURCE === "live") return null;
+/**
+ * Renders only when no Factory backend URL is configured. The Console never
+ * substitutes demo content — it states plainly that no backend is connected.
+ */
+export function BackendNotice({ context }: { context: string }) {
+  if (IS_CONFIGURED) return null;
   return (
-    <p className="rounded-md border border-warning/30 bg-warning/5 px-3 py-2 text-xs text-warning">
-      Demo data — {context} is rendered from local development fixtures because no Factory Control
-      Plane URL is configured. Nothing here reflects a real Factory run.
+    <p className="rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-xs text-destructive">
+      No Factory backend is configured, so {context} cannot be loaded. Set VITE_FACTORY_API_URL to
+      the Universal AI Software Factory API.
     </p>
   );
 }

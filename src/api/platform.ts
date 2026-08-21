@@ -1,12 +1,5 @@
-import { IS_LIVE, factoryFetch } from "./client";
+import { factoryFetch } from "./client";
 import { arrayOf, num, str, strList, unwrap, bool, list } from "./normalize";
-import {
-  demoApprovals,
-  demoDashboardSummary,
-  demoFinOps,
-  demoSecurityLogs,
-  demoSla,
-} from "./platform.fixtures";
 import type {
   ApprovalRequest,
   ApprovalStatus,
@@ -26,7 +19,6 @@ function componentStatus(value: string | null): ComponentStatus {
 }
 
 export async function getDashboardSummary(): Promise<DashboardSummary> {
-  if (!IS_LIVE) return demoDashboardSummary;
   const raw = unwrap(await factoryFetch<unknown>("/v1/dashboard/summary"), "summary");
   return {
     totalProjects: num(raw, "totalProjects", "projects", "projectCount"),
@@ -49,7 +41,6 @@ function approvalStatus(value: string | null): ApprovalStatus {
 }
 
 export async function listApprovals(): Promise<ApprovalRequest[]> {
-  if (!IS_LIVE) return demoApprovals;
   return arrayOf(await factoryFetch<unknown>("/v1/approvals"), "approvals").map((raw, i) => ({
     id: str(raw, "id", "approvalId") ?? `approval_${i}`,
     title: str(raw, "title", "name", "action") ?? "Approval request",
@@ -65,7 +56,6 @@ export async function listApprovals(): Promise<ApprovalRequest[]> {
 }
 
 export async function decideApproval(id: string, approve: boolean, comment?: string): Promise<void> {
-  if (!IS_LIVE) throw new Error("The Factory Control Plane is not configured.");
   await factoryFetch<unknown>(`/v1/approvals/${id}/decide`, {
     method: "POST",
     body: JSON.stringify({
@@ -79,7 +69,6 @@ export async function decideApproval(id: string, approve: boolean, comment?: str
 const SEVERITIES = ["info", "low", "medium", "high", "critical"] as const;
 
 export async function listSecurityLogs(): Promise<SecurityLogEntry[]> {
-  if (!IS_LIVE) return demoSecurityLogs;
   return arrayOf(await factoryFetch<unknown>("/v1/security/logs"), "logs", "events").map(
     (raw, i) => {
       const severity = (str(raw, "severity", "level") ?? "").toLowerCase();
@@ -97,7 +86,6 @@ export async function listSecurityLogs(): Promise<SecurityLogEntry[]> {
 }
 
 export async function getFinOps(): Promise<FinOpsSummary> {
-  if (!IS_LIVE) return demoFinOps;
   const raw = unwrap(await factoryFetch<unknown>("/v1/tenant/finops"), "finops");
   return {
     tokensUsed: num(raw, "tokensUsed", "totalTokens", "tokens"),
@@ -114,7 +102,6 @@ export async function getFinOps(): Promise<FinOpsSummary> {
 }
 
 export async function getSla(): Promise<SlaPolicy> {
-  if (!IS_LIVE) return demoSla;
   const raw = unwrap(await factoryFetch<unknown>("/v1/tenant/sla"), "sla");
   return {
     tier: str(raw, "tier", "plan", "level"),

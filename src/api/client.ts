@@ -1,18 +1,21 @@
-import type { DataSource } from "@/types/factory";
-
 /**
- * Backend base URL. Configured via environment only — never hardcode
- * credentials or production hosts in source.
+ * Single API client for the Universal AI Software Factory backend.
+ * There is exactly one source of truth: the real Factory REST API.
+ * No demo, mock or fallback data is ever produced here.
  */
+
+/** Backend base URL. Configured via environment only — never hardcoded. */
 export const FACTORY_API_URL: string =
   (import.meta.env["VITE_FACTORY_API_URL"] as string | undefined)?.replace(/\/$/, "") ?? "";
 
 /** Every Factory REST route is served under this prefix by the existing backend. */
 export const API_PREFIX = "/api";
 
-/** When no backend URL is configured the Console runs on clearly-labelled fixtures. */
-export const IS_LIVE = FACTORY_API_URL.length > 0;
-export const DATA_SOURCE: DataSource = IS_LIVE ? "live" : "demo";
+/** True when a Factory backend URL is configured for this Console. */
+export const IS_CONFIGURED = FACTORY_API_URL.length > 0;
+
+/** Request timeout, so a hanging backend surfaces as an explicit error state. */
+export const REQUEST_TIMEOUT_MS = 30_000;
 
 export class FactoryApiError extends Error {
   status: number;
@@ -27,9 +30,9 @@ export class FactoryApiError extends Error {
 }
 
 export async function factoryFetch<T>(path: string, init?: RequestInit): Promise<T> {
-  if (!IS_LIVE) {
+  if (!IS_CONFIGURED) {
     throw new FactoryApiError(
-      "The Factory Control Plane is not configured.",
+      "No Factory backend URL is configured for this Console.",
       0,
       "not_configured",
     );
@@ -39,6 +42,7 @@ export async function factoryFetch<T>(path: string, init?: RequestInit): Promise
   try {
     res = await fetch(`${FACTORY_API_URL}${API_PREFIX}${path}`, {
       ...init,
+      signal: init?.signal ?? AbortSignal.timeout(REQUEST_TIMEOUT_MS),
       headers: {
         "content-type": "application/json",
         accept: "application/json",
@@ -46,16 +50,26 @@ export async function factoryFetch<T>(path: string, init?: RequestInit): Promise
       },
     });
   } catch {
-    throw new FactoryApiError("The Factory Control Plane could not be reached.", 0, "unreachable");
+    throw new FactoryApiError("The Factory backend could not be reached.", 0, "unreachable");
   }
 
   if (!res.ok) {
     throw new FactoryApiError(
-      `The Factory returned an error response (${res.status}).`,
+      `The Factory backend returned an error response (${res.status}).`,
       res.status,
       "http_error",
     );
   }
 
-  return (await res.json()) as T;
+  if (res.status === 204) return undefined as T;
+
+  try {
+    return (await res.json()) as T;
+  } catch {
+    throw new FactoryApiError(
+      "The Factory backend returned a response the Console could not parse.",
+      res.status,
+      "invalid_response",
+    );
+  }
 }

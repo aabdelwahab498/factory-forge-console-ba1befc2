@@ -13,7 +13,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { FACTORY_API_URL, IS_LIVE } from "@/api/client";
+import { FACTORY_API_URL, IS_CONFIGURED } from "@/api/client";
 import { useFactoryHealth } from "@/hooks/use-factory";
 
 export const Route = createFileRoute("/settings")({
@@ -86,8 +86,8 @@ function SettingsPage() {
           <span className="mono-label">Connection</span>
           <div className="mt-1 flex flex-wrap items-center gap-2">
             <HealthIndicator
-              status={IS_LIVE ? (health.isError ? "down" : "operational") : "unknown"}
-              text={IS_LIVE ? (health.isError ? "Unreachable" : "Connected") : "Not configured"}
+              status={IS_CONFIGURED ? (health.isError ? "down" : "operational") : "unknown"}
+              text={IS_CONFIGURED ? (health.isError ? "Unreachable" : "Connected") : "Not configured"}
             />
             <DataModeBadge />
             <Button size="sm" variant="outline" onClick={() => void health.refetch()}>

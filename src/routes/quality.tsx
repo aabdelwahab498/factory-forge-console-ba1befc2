@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PageHeader } from "@/components/factory/PageHeader";
-import { DemoNotice } from "@/components/factory/DataModeBadge";
+import { BackendNotice } from "@/components/factory/DataModeBadge";
 import { QualityGate } from "@/components/factory/QualityGate";
 import { MetricCard } from "@/components/factory/MetricCard";
 import { ErrorState } from "@/components/factory/States";
@@ -35,7 +35,7 @@ function QualityPage() {
         title="Quality Center"
         description="The Factory proves the quality of everything it generates. Unknown results are never shown as passing."
       />
-      <DemoNotice context="this quality report" />
+      <BackendNotice context="this quality report" />
 
       {quality.isPending ? (
         <Skeleton className="h-24 rounded-lg" />

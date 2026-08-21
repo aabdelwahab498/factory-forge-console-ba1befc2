@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 import { PageHeader } from "@/components/factory/PageHeader";
-import { DemoNotice } from "@/components/factory/DataModeBadge";
+import { BackendNotice } from "@/components/factory/DataModeBadge";
 import { ExecutionPipeline } from "@/components/factory/ExecutionPipeline";
 import { ExecutionStatusBadge, QualityBadge } from "@/components/factory/StatusBadge";
 import { QualityGate } from "@/components/factory/QualityGate";
@@ -77,7 +77,7 @@ function ExecutionDetailPage() {
           </>
         }
       />
-      <DemoNotice context="this execution" />
+      <BackendNotice context="this execution" />
 
       <section className="panel grid gap-4 p-4 sm:grid-cols-3 lg:grid-cols-6">
         <Field label="Execution ID" value={<span className="font-mono text-xs">{e.id}</span>} />

@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PageHeader } from "@/components/factory/PageHeader";
-import { DemoNotice } from "@/components/factory/DataModeBadge";
+import { BackendNotice } from "@/components/factory/DataModeBadge";
 import { MetricCard } from "@/components/factory/MetricCard";
 import { EmptyState, ErrorState } from "@/components/factory/States";
 import { StatusBadge } from "@/components/factory/StatusBadge";
@@ -37,7 +37,7 @@ function SlaPage() {
         title="Service levels"
         description="Targets and measured attainment reported by the Factory. Unknown values are shown as unknown."
       />
-      <DemoNotice context="these service level figures" />
+      <BackendNotice context="these service level figures" />
 
       {sla.isPending ? (
         <Skeleton className="h-28 rounded-lg" />

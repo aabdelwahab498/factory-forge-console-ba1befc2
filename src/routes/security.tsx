@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PageHeader } from "@/components/factory/PageHeader";
-import { DemoNotice } from "@/components/factory/DataModeBadge";
+import { BackendNotice } from "@/components/factory/DataModeBadge";
 import { EmptyState, ErrorState, TableSkeleton } from "@/components/factory/States";
 import { StatusBadge, type BadgeTone } from "@/components/factory/StatusBadge";
 import { useSecurityLogs } from "@/hooks/use-factory";
@@ -44,7 +44,7 @@ function SecurityPage() {
         title="Security"
         description="Every event here was reported by the Factory security engine."
       />
-      <DemoNotice context="these security events" />
+      <BackendNotice context="these security events" />
 
       {logs.isPending ? (
         <TableSkeleton rows={6} cols={4} />

@@ -4,7 +4,7 @@ import { MetricCard } from "@/components/factory/MetricCard";
 import { PageHeader } from "@/components/factory/PageHeader";
 import { ExecutionTable } from "@/components/factory/ExecutionTable";
 import { HealthIndicator } from "@/components/factory/HealthIndicator";
-import { DemoNotice } from "@/components/factory/DataModeBadge";
+import { BackendNotice } from "@/components/factory/DataModeBadge";
 import { CardsSkeleton, ErrorState, TableSkeleton } from "@/components/factory/States";
 import { Button } from "@/components/ui/button";
 import { QualityBadge } from "@/components/factory/StatusBadge";
@@ -12,7 +12,7 @@ import {
   useActivity,
   useExecutions,
   useFactoryHealth,
-  useFactoryStats,
+  useDashboardSummary,
   useQualityOverview,
 } from "@/hooks/use-factory";
 import { formatRelative } from "@/lib/format";
@@ -39,7 +39,7 @@ export const Route = createFileRoute("/")({
 
 function OverviewPage() {
   const health = useFactoryHealth();
-  const stats = useFactoryStats();
+  const summary = useDashboardSummary();
   const executions = useExecutions();
   const quality = useQualityOverview();
   const activity = useActivity();
@@ -55,10 +55,10 @@ function OverviewPage() {
           </Button>
         }
       />
-      <DemoNotice context="this overview" />
+      <BackendNotice context="this overview" />
 
-      {stats.isError ? (
-        <ErrorState error={stats.error} onRetry={() => void stats.refetch()} />
+      {summary.isError ? (
+        <ErrorState error={summary.error} onRetry={() => void summary.refetch()} />
       ) : (
         <section
           aria-label="Factory key metrics"
@@ -66,49 +66,52 @@ function OverviewPage() {
         >
           <MetricCard
             label="Factory status"
-            loading={health.isPending}
+            loading={summary.isPending && health.isPending}
             value={
               health.isError ? (
                 <span className="text-destructive text-lg">Unreachable</span>
               ) : (
-                <span className="capitalize">{health.data?.status ?? "unknown"}</span>
+                <span className="capitalize">
+                  {summary.data?.systemStatus ?? health.data?.status ?? "unknown"}
+                </span>
               )
             }
             hint={health.data?.environment ? `Environment · ${health.data.environment}` : undefined}
             icon={<ShieldCheck className="size-4" />}
           />
           <MetricCard
-            label="Active projects"
-            loading={stats.isPending}
-            value={stats.data?.activeProjects ?? "—"}
+            label="Projects"
+            loading={summary.isPending}
+            value={summary.data?.totalProjects ?? "Not available"}
             icon={<FolderGit2 className="size-4" />}
           />
           <MetricCard
-            label="Running executions"
-            loading={stats.isPending}
-            value={stats.data?.runningExecutions ?? "—"}
+            label="Agent roles"
+            loading={summary.isPending}
+            value={summary.data?.agentRoles ?? "Not available"}
             emphasis="primary"
             icon={<Activity className="size-4" />}
           />
           <MetricCard
-            label="Successful generations"
-            loading={stats.isPending}
-            value={stats.data?.successfulGenerations ?? "—"}
+            label="Pending approvals"
+            loading={summary.isPending}
+            value={summary.data?.pendingApprovals ?? "Not available"}
             icon={<CheckCircle2 className="size-4" />}
           />
           <MetricCard
-            label="Quality gate"
-            loading={stats.isPending}
+            label="Average quality"
+            loading={summary.isPending}
             value={
-              stats.data?.qualityGatePassRate != null
-                ? `${stats.data.qualityGatePassRate}%`
+              summary.data?.averageQuality != null
+                ? `${summary.data.averageQuality}%`
                 : "Not available"
             }
-            hint="Pass rate"
+            hint="Reported by the Factory"
             icon={<Boxes className="size-4" />}
           />
         </section>
       )}
+
 
       <section aria-labelledby="recent-executions" className="flex flex-col gap-3">
         <div className="flex items-center justify-between">

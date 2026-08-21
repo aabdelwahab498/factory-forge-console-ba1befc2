@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/factory/PageHeader";
-import { DemoNotice } from "@/components/factory/DataModeBadge";
+import { BackendNotice } from "@/components/factory/DataModeBadge";
 import { EmptyState, ErrorState, TableSkeleton } from "@/components/factory/States";
 import { StatusBadge, type BadgeTone } from "@/components/factory/StatusBadge";
 import { Button } from "@/components/ui/button";
@@ -56,7 +56,7 @@ function ApprovalsPage() {
         title="Approvals"
         description="The Factory pauses at governance gates. Decisions are recorded by the backend, never simulated here."
       />
-      <DemoNotice context="these approval requests" />
+      <BackendNotice context="these approval requests" />
 
       {approvals.isPending ? (
         <TableSkeleton rows={4} cols={4} />
