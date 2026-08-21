@@ -12,7 +12,7 @@ import {
   useActivity,
   useExecutions,
   useFactoryHealth,
-  useFactoryStats,
+  useDashboardSummary,
   useQualityOverview,
 } from "@/hooks/use-factory";
 import { formatRelative } from "@/lib/format";
@@ -39,7 +39,7 @@ export const Route = createFileRoute("/")({
 
 function OverviewPage() {
   const health = useFactoryHealth();
-  const stats = useFactoryStats();
+  const summary = useDashboardSummary();
   const executions = useExecutions();
   const quality = useQualityOverview();
   const activity = useActivity();
