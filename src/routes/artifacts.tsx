@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Search } from "lucide-react";
 import { PageHeader } from "@/components/factory/PageHeader";
-import { DemoNotice } from "@/components/factory/DataModeBadge";
+import { BackendNotice } from "@/components/factory/DataModeBadge";
 import { StatusBadge, type BadgeTone } from "@/components/factory/StatusBadge";
 import { EmptyState, ErrorState, TableSkeleton } from "@/components/factory/States";
 import { Input } from "@/components/ui/input";
@@ -81,7 +81,7 @@ function ArtifactsPage() {
   return (
     <>
       <PageHeader title="Artifacts" description="Everything the Factory has delivered." />
-      <DemoNotice context="this artifact browser" />
+      <BackendNotice context="this artifact browser" />
 
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative min-w-52 flex-1">

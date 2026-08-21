@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PageHeader } from "@/components/factory/PageHeader";
-import { DemoNotice } from "@/components/factory/DataModeBadge";
+import { BackendNotice } from "@/components/factory/DataModeBadge";
 import { StatusBadge, type BadgeTone } from "@/components/factory/StatusBadge";
 import { ErrorState, CardsSkeleton } from "@/components/factory/States";
 import { useAgents } from "@/hooks/use-factory";
@@ -42,7 +42,7 @@ function AgentsPage() {
         title="Agents"
         description="Read-only visibility into the agent pool owned by the Factory runtime."
       />
-      <DemoNotice context="this agent pool" />
+      <BackendNotice context="this agent pool" />
 
       {agents.isPending ? (
         <CardsSkeleton />

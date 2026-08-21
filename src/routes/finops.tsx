@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PageHeader } from "@/components/factory/PageHeader";
-import { DemoNotice } from "@/components/factory/DataModeBadge";
+import { BackendNotice } from "@/components/factory/DataModeBadge";
 import { MetricCard } from "@/components/factory/MetricCard";
 import { EmptyState, ErrorState } from "@/components/factory/States";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -40,7 +40,7 @@ function FinOpsPage() {
         title="FinOps"
         description="Token usage and cost as reported by the Factory. Nothing is estimated in the Console."
       />
-      <DemoNotice context="these cost figures" />
+      <BackendNotice context="these cost figures" />
 
       {finops.isPending ? (
         <Skeleton className="h-28 rounded-lg" />

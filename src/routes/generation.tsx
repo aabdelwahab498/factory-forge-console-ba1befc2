@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { ArrowRight, ChevronDown, RotateCcw, Sparkles } from "lucide-react";
 import { toast } from "sonner";
-import { DemoNotice } from "@/components/factory/DataModeBadge";
+import { BackendNotice } from "@/components/factory/DataModeBadge";
 import { ErrorState } from "@/components/factory/States";
 import { StatusBadge } from "@/components/factory/StatusBadge";
 import { Button } from "@/components/ui/button";
@@ -268,7 +268,7 @@ function GenerationPage() {
         </div>
       </section>
 
-      <DemoNotice context="the optional advanced configuration catalog" />
+      <BackendNotice context="the optional advanced configuration catalog" />
 
       {mutation.isError && (
         <div className="flex flex-col gap-3">

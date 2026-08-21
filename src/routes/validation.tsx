@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PageHeader } from "@/components/factory/PageHeader";
-import { DemoNotice } from "@/components/factory/DataModeBadge";
+import { BackendNotice } from "@/components/factory/DataModeBadge";
 import { QualityBadge } from "@/components/factory/StatusBadge";
 import { ErrorState, TableSkeleton } from "@/components/factory/States";
 import { useQualityOverview } from "@/hooks/use-factory";
@@ -37,7 +37,7 @@ function ValidationPage() {
         title="Validation"
         description="Every individual check reported by the Factory quality engine."
       />
-      <DemoNotice context="these validation checks" />
+      <BackendNotice context="these validation checks" />
 
       {quality.isPending ? (
         <TableSkeleton rows={6} cols={5} />

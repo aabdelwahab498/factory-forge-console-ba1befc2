@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { LayoutGrid, Rows3, Search } from "lucide-react";
 import { PageHeader } from "@/components/factory/PageHeader";
-import { DemoNotice } from "@/components/factory/DataModeBadge";
+import { BackendNotice } from "@/components/factory/DataModeBadge";
 import { CardsSkeleton, EmptyState, ErrorState } from "@/components/factory/States";
 import { QualityBadge, StatusBadge, type BadgeTone } from "@/components/factory/StatusBadge";
 import { Button } from "@/components/ui/button";
@@ -82,7 +82,7 @@ function ProjectsPage() {
           </Button>
         }
       />
-      <DemoNotice context="this project list" />
+      <BackendNotice context="this project list" />
 
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative min-w-52 flex-1">

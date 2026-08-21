@@ -4,7 +4,7 @@ import { MetricCard } from "@/components/factory/MetricCard";
 import { PageHeader } from "@/components/factory/PageHeader";
 import { ExecutionTable } from "@/components/factory/ExecutionTable";
 import { HealthIndicator } from "@/components/factory/HealthIndicator";
-import { DemoNotice } from "@/components/factory/DataModeBadge";
+import { BackendNotice } from "@/components/factory/DataModeBadge";
 import { CardsSkeleton, ErrorState, TableSkeleton } from "@/components/factory/States";
 import { Button } from "@/components/ui/button";
 import { QualityBadge } from "@/components/factory/StatusBadge";
@@ -55,7 +55,7 @@ function OverviewPage() {
           </Button>
         }
       />
-      <DemoNotice context="this overview" />
+      <BackendNotice context="this overview" />
 
       {stats.isError ? (
         <ErrorState error={stats.error} onRetry={() => void stats.refetch()} />

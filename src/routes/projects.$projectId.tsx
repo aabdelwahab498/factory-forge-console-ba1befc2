@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 import { PageHeader } from "@/components/factory/PageHeader";
-import { DemoNotice } from "@/components/factory/DataModeBadge";
+import { BackendNotice } from "@/components/factory/DataModeBadge";
 import { EmptyState, ErrorState } from "@/components/factory/States";
 import {
   ExecutionStatusBadge,
@@ -79,7 +79,7 @@ function ProjectWorkspace() {
           </>
         }
       />
-      <DemoNotice context="this project workspace" />
+      <BackendNotice context="this project workspace" />
 
       <section className="panel grid gap-4 p-4 sm:grid-cols-3 lg:grid-cols-5">
         <Field label="Project ID" value={<span className="font-mono text-xs">{p.id}</span>} />

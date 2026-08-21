@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ChevronRight } from "lucide-react";
 import { PageHeader } from "@/components/factory/PageHeader";
-import { DemoNotice } from "@/components/factory/DataModeBadge";
+import { BackendNotice } from "@/components/factory/DataModeBadge";
 import { StatusBadge } from "@/components/factory/StatusBadge";
 import { CardsSkeleton, ErrorState } from "@/components/factory/States";
 import { useWorkflows } from "@/hooks/use-factory";
@@ -35,7 +35,7 @@ function WorkflowsPage() {
         title="Workflows"
         description="Execution graphs the Factory can run. Definitions live in the backend."
       />
-      <DemoNotice context="these workflow definitions" />
+      <BackendNotice context="these workflow definitions" />
 
       {workflows.isPending ? (
         <CardsSkeleton count={4} />

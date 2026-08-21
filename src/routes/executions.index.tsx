@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { Search } from "lucide-react";
 import { PageHeader } from "@/components/factory/PageHeader";
-import { DemoNotice } from "@/components/factory/DataModeBadge";
+import { BackendNotice } from "@/components/factory/DataModeBadge";
 import { ExecutionTable } from "@/components/factory/ExecutionTable";
 import { EmptyState, ErrorState, TableSkeleton } from "@/components/factory/States";
 import { Input } from "@/components/ui/input";
@@ -66,7 +66,7 @@ function ExecutionsPage() {
           project ? `Filtered to project ${project}` : "Every workflow run reported by the Factory."
         }
       />
-      <DemoNotice context="this execution history" />
+      <BackendNotice context="this execution history" />
 
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative min-w-52 flex-1">
