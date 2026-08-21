@@ -203,3 +203,73 @@ export interface GenerationAccepted {
   projectId: string;
   accepted: boolean;
 }
+
+/* ------------------------------------------------------------------ *
+ * Capability catalog — the Factory backend is the source of truth for
+ * project types, technologies and configuration options. The Console
+ * only renders whatever the catalog adapter returns.
+ * ------------------------------------------------------------------ */
+
+export type ProjectTypeId =
+  | "web_application"
+  | "website"
+  | "mobile_application"
+  | "backend_api"
+  | "ai_service"
+  | "full_stack"
+  | "custom";
+
+/** A configurable slot (frontend, backend, database, ai, apiContract, technology…). */
+export interface CapabilitySlot {
+  /** Key written into GenerationConfiguration. */
+  id: string;
+  label: string;
+  required: boolean;
+  /** Technology ids valid for this slot, resolved against catalog.technologies. */
+  optionIds: string[];
+}
+
+export interface FactoryTechnology {
+  id: string;
+  name: string;
+  description: string;
+  category: string;
+  projectTypes: string[];
+  languages?: string[];
+  frameworks?: string[];
+  capabilities?: string[];
+}
+
+export interface FactoryProjectType {
+  id: string;
+  name: string;
+  description: string;
+  examples: string[];
+  /** Factory categories that execute this project type. */
+  factories: string[];
+  slots: CapabilitySlot[];
+}
+
+export interface FactoryCapabilityCatalog {
+  projectTypes: FactoryProjectType[];
+  technologies: FactoryTechnology[];
+  qualityLevels: string[];
+}
+
+export interface FactoryClassification {
+  projectTypeId: string;
+  /** Only rendered when the backend actually returns one. Never fabricated. */
+  confidence: number | null;
+  /** slotId -> technology id */
+  recommended: Record<string, string>;
+  factories: string[];
+  rationale?: string;
+}
+
+export interface GenerationConfiguration {
+  requirement: string;
+  projectType?: string;
+  /** slotId -> technology id */
+  selections: Record<string, string>;
+  qualityLevel: string;
+}
