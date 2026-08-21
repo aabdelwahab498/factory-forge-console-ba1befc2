@@ -49,8 +49,6 @@ export function ExecutionPipeline({
               </div>
             </div>
           </div>
-                      />
-          )}
         </li>
       ))}
     </ol>
