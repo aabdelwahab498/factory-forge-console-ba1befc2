@@ -268,7 +268,7 @@ export interface FactoryClassification {
 
 export interface GenerationConfiguration {
   requirement: string;
-  projectType?: string;
+  projectType?: string | undefined;
   /** slotId -> technology id */
   selections: Record<string, string>;
   qualityLevel: string;

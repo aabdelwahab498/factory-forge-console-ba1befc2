@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Check, Sparkles, Wand2 } from "lucide-react";
 import { toast } from "sonner";
@@ -476,7 +476,7 @@ function TypeCard({
   description: string;
   examples?: string[];
   factories?: string[];
-  icon?: React.ReactNode;
+  icon?: ReactNode;
 }) {
   return (
     <button
