@@ -18,7 +18,7 @@ import { useProjects } from "@/hooks/use-factory";
 import { formatRelative } from "@/lib/format";
 import type { Project } from "@/types/factory";
 
-export const Route = createFileRoute("/projects")({
+export const Route = createFileRoute("/projects/")({
   head: () => ({
     meta: [
       { title: "Projects · Factory Console" },
