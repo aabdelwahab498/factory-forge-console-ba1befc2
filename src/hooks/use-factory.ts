@@ -7,6 +7,7 @@ import { listArtifacts } from "@/api/artifacts";
 import { getQualityOverview, getQualityReport } from "@/api/quality";
 import { listAgents, listWorkflows } from "@/api/agents";
 import { startGeneration } from "@/api/generation";
+import { classifyRequirement, getCapabilityCatalog } from "@/api/capabilities";
 
 /**
  * Factory reads happen in the browser only. The Console renders skeletons during
@@ -60,3 +61,8 @@ export const useAgents = () => useFactoryQuery(["agents"], listAgents);
 export const useWorkflows = () => useFactoryQuery(["workflows"], listWorkflows);
 
 export const useStartGeneration = () => useMutation({ mutationFn: startGeneration });
+
+export const useCapabilityCatalog = () =>
+  useFactoryQuery(["factory", "capabilities"], getCapabilityCatalog);
+
+export const useClassifyRequirement = () => useMutation({ mutationFn: classifyRequirement });
