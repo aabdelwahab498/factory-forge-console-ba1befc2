@@ -29,9 +29,9 @@ export function ExecutionPipeline({
   className?: string;
 }) {
   return (
-    <ol className={cn("flex flex-col gap-0 lg:flex-row lg:items-stretch lg:gap-0", className)}>
+    <ol className={cn("flex flex-col lg:flex-row lg:items-center", className)}>
       {steps.map((step, i) => (
-        <li key={step.id} className="flex flex-1 items-center lg:flex-col lg:items-stretch">
+        <li key={step.id} className="flex flex-1 flex-col items-stretch lg:flex-row lg:items-center">
           <div
             className={cn(
               "flex w-full items-center gap-2.5 rounded-md border px-3 py-2.5 transition-colors duration-300",
@@ -54,7 +54,7 @@ export function ExecutionPipeline({
               aria-hidden="true"
               className={cn(
                 "shrink-0 bg-border",
-                "mx-4 h-4 w-px lg:mx-0 lg:my-2 lg:h-px lg:w-full",
+                "mx-4 h-4 w-px lg:mx-1.5 lg:h-px lg:w-4",
                 step.state === "completed" && "bg-success/40",
               )}
             />
