@@ -216,7 +216,7 @@ function ProjectCard({ project }: { project: Project }) {
       <div className="mt-4 flex items-center justify-between">
         <span className="mono-label">Updated {formatRelative(project.updatedAt)}</span>
         <Button asChild size="sm" variant="outline">
-          <Link to="/executions" search={{ project: project.id }}>
+          <Link to="/projects/$projectId" params={{ projectId: project.id }}>
             Open project
           </Link>
         </Button>
