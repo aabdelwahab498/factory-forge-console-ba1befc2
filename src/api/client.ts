@@ -7,6 +7,9 @@ import type { DataSource } from "@/types/factory";
 export const FACTORY_API_URL: string =
   (import.meta.env["VITE_FACTORY_API_URL"] as string | undefined)?.replace(/\/$/, "") ?? "";
 
+/** Every Factory REST route is served under this prefix by the existing backend. */
+export const API_PREFIX = "/api";
+
 /** When no backend URL is configured the Console runs on clearly-labelled fixtures. */
 export const IS_LIVE = FACTORY_API_URL.length > 0;
 export const DATA_SOURCE: DataSource = IS_LIVE ? "live" : "demo";
@@ -34,7 +37,7 @@ export async function factoryFetch<T>(path: string, init?: RequestInit): Promise
 
   let res: Response;
   try {
-    res = await fetch(`${FACTORY_API_URL}${path}`, {
+    res = await fetch(`${FACTORY_API_URL}${API_PREFIX}${path}`, {
       ...init,
       headers: {
         "content-type": "application/json",

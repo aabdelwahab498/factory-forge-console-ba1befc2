@@ -1,15 +1,13 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Check, Sparkles, Wand2 } from "lucide-react";
+import { ArrowRight, ChevronDown, RotateCcw, Sparkles } from "lucide-react";
 import { toast } from "sonner";
-import { PageHeader } from "@/components/factory/PageHeader";
 import { DemoNotice } from "@/components/factory/DataModeBadge";
 import { ErrorState } from "@/components/factory/States";
 import { StatusBadge } from "@/components/factory/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Skeleton } from "@/components/ui/skeleton";
 import {
   Select,
   SelectContent,
@@ -17,33 +15,24 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  useCapabilityCatalog,
-  useClassifyRequirement,
-  useStartGeneration,
-} from "@/hooks/use-factory";
+import { useCapabilityCatalog, useStartGeneration } from "@/hooks/use-factory";
 import { generationRequestSchema } from "@/api/generation";
 import { cn } from "@/lib/utils";
-import type {
-  FactoryCapabilityCatalog,
-  FactoryClassification,
-  FactoryProjectType,
-} from "@/types/factory";
+import type { GenerationResult } from "@/types/factory";
 
 export const Route = createFileRoute("/generation")({
   head: () => ({
     meta: [
-      { title: "Generation · Factory Console" },
+      { title: "Generate · Universal AI Software Factory" },
       {
         name: "description",
         content:
-          "Describe a requirement, let the Factory classify the project type and select the technology stack it will generate.",
+          "Describe the software you want and the Universal AI Software Factory understands it, plans it, selects the technologies and builds it.",
       },
-      { property: "og:title", content: "Generation · Factory Console" },
+      { property: "og:title", content: "Generate · Universal AI Software Factory" },
       {
         property: "og:description",
-        content:
-          "Guided generation workflow: requirement, project classification, technology selection and Factory plan.",
+        content: "One natural-language requirement in, a validated generated project out.",
       },
     ],
   }),
@@ -52,24 +41,24 @@ export const Route = createFileRoute("/generation")({
 
 const EXAMPLES: { label: string; text: string }[] = [
   {
-    label: "SaaS Dashboard",
-    text: "I want a SaaS admin dashboard where teams can manage subscriptions, invite members and view usage analytics.",
+    label: "SaaS Platform",
+    text: "Build a SaaS platform for managing logistics companies with tenants, fleets, shipments, billing and an operations dashboard.",
   },
   {
-    label: "Mobile Expense App",
-    text: "I want a mobile application for managing personal expenses with budgets, categories and monthly reports.",
+    label: "E-Commerce",
+    text: "Build a complete e-commerce platform for a small business with customer accounts, products, shopping cart, orders and an admin dashboard.",
+  },
+  {
+    label: "Mobile App",
+    text: "Create a mobile expense management application with budgets, receipt capture, categories and monthly reports.",
   },
   {
     label: "REST API",
-    text: "I need a REST API for a logistics management system covering shipments, drivers, routes and delivery tracking.",
+    text: "Create a REST API for a logistics management system covering shipments, drivers, routes and delivery tracking.",
   },
   {
-    label: "AI Story Generator",
-    text: "I want an AI service that generates Arabic children's stories from a short prompt and returns them as structured text.",
-  },
-  {
-    label: "Corporate Website",
-    text: "I want a corporate website with a landing page, services pages, a blog and a contact form for a consulting firm.",
+    label: "AI Application",
+    text: "Build an AI service that generates Arabic children's stories from a short prompt and returns them as structured text.",
   },
 ];
 
@@ -77,459 +66,312 @@ const AUTO = "__auto__";
 
 function GenerationPage() {
   const navigate = useNavigate();
-  const catalogQuery = useCapabilityCatalog();
-  const classify = useClassifyRequirement();
   const mutation = useStartGeneration();
+  const catalogQuery = useCapabilityCatalog();
 
   const [requirement, setRequirement] = useState("");
+  const [advanced, setAdvanced] = useState(false);
   const [projectTypeId, setProjectTypeId] = useState<string>(AUTO);
   const [selections, setSelections] = useState<Record<string, string>>({});
-  const [qualityLevel, setQualityLevel] = useState("Production");
-  const [classification, setClassification] = useState<FactoryClassification | null>(null);
-  const [customizing, setCustomizing] = useState(false);
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [qualityLevel, setQualityLevel] = useState<string>("");
+  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<GenerationResult | null>(null);
 
   const catalog = catalogQuery.data;
-
-  const effectiveTypeId =
-    projectTypeId === AUTO ? (classification?.projectTypeId ?? null) : projectTypeId;
-
-  const projectType: FactoryProjectType | null = useMemo(
-    () => catalog?.projectTypes.find((p) => p.id === effectiveTypeId) ?? null,
-    [catalog, effectiveTypeId],
+  const projectType = useMemo(
+    () => catalog?.projectTypes.find((p) => p.id === projectTypeId) ?? null,
+    [catalog, projectTypeId],
   );
 
-  const techName = (id: string | undefined) =>
-    (catalog && id && catalog.technologies.find((t) => t.id === id)?.name) || null;
-
-  const selectType = (id: string) => {
-    setProjectTypeId(id);
-    setErrors({});
-    if (id === AUTO) {
-      setCustomizing(false);
-      return;
-    }
-    setCustomizing(true);
-    const type = catalog?.projectTypes.find((p) => p.id === id);
-    const next: Record<string, string> = {};
-    for (const slot of type?.slots ?? []) {
-      const first = slot.optionIds[0];
-      if (first) next[slot.id] = first;
-    }
-    setSelections(next);
-    setClassification(null);
-  };
-
-  const runClassification = (text: string) => {
-    if (text.trim().length < 20) return;
-    classify.mutate(text, {
-      onSuccess: (result) => {
-        setClassification(result);
-        setSelections(result.recommended);
-        setCustomizing(false);
-      },
-    });
-  };
-
-  const applyExample = (text: string) => {
-    setRequirement(text);
-    setErrors({});
-    if (projectTypeId === AUTO) runClassification(text);
-  };
-
-  const validate = (): boolean => {
-    const next: Record<string, string> = {};
-    if (requirement.trim().length < 20)
-      next["requirement"] = "Describe the requirement in at least 20 characters.";
-    if (projectTypeId === AUTO && !classification)
-      next["projectType"] = "Run Factory detection or select a project type before continuing.";
-    for (const slot of projectType?.slots ?? []) {
-      const value = selections[slot.id];
-      if (slot.required && !value) {
-        next[slot.id] = `Select a ${slot.label.toLowerCase()} before continuing.`;
-      } else if (value && !slot.optionIds.includes(value)) {
-        next[slot.id] = `${slot.label} is not compatible with ${projectType?.name}.`;
-      }
-    }
-    setErrors(next);
-    return Object.keys(next).length === 0;
-  };
-
   const submit = () => {
-    if (!validate()) return;
-    const cleaned: Record<string, string> = {};
-    for (const slot of projectType?.slots ?? []) {
-      const value = selections[slot.id];
-      if (value) cleaned[slot.id] = value;
-    }
     const parsed = generationRequestSchema.safeParse({
       requirement,
-      ...(effectiveTypeId ? { projectType: effectiveTypeId } : {}),
-      selections: cleaned,
-      qualityLevel,
+      ...(advanced && projectTypeId !== AUTO ? { projectType: projectTypeId } : {}),
+      selections: advanced ? selections : {},
+      ...(advanced && qualityLevel ? { qualityLevel } : {}),
     });
     if (!parsed.success) {
-      setErrors({ requirement: parsed.error.issues[0]?.message ?? "Invalid generation request." });
+      setError(parsed.error.issues[0]?.message ?? "Describe what you want the Factory to build.");
       return;
     }
+    setError(null);
     mutation.mutate(parsed.data, {
-      onSuccess: (result) => {
-        toast.success("Generation accepted by the Factory");
-        void navigate({
-          to: "/executions/$executionId",
-          params: { executionId: result.executionId },
-        });
+      onSuccess: (res) => {
+        setResult(res);
+        toast.success("The Factory accepted your request");
       },
-      onError: () => toast.error("The Factory did not accept the generation request"),
+      onError: () => toast.error("The Factory could not start this project"),
     });
   };
+
+  const reset = () => {
+    setResult(null);
+    mutation.reset();
+  };
+
+  if (result) {
+    return (
+      <FactoryPlanView
+        result={result}
+        onRestart={reset}
+        onViewExecution={(id) =>
+          void navigate({ to: "/executions/$executionId", params: { executionId: id } })
+        }
+        onOpenProject={(id) =>
+          void navigate({ to: "/projects/$projectId", params: { projectId: id } })
+        }
+      />
+    );
+  }
 
   return (
     <>
-      <PageHeader
-        title="What do you want to build?"
-        description="Describe the outcome. The Factory classifies the project, selects the stack and resolves the execution graph."
-      />
-      <DemoNotice context="project types, technologies and classification" />
-
-      {/* 1 — REQUIREMENT */}
-      <section className="panel p-4">
-        <Label htmlFor="requirement" className="mono-label">
-          Requirement
-        </Label>
-        <Textarea
-          id="requirement"
-          value={requirement}
-          onChange={(e) => setRequirement(e.target.value)}
-          onBlur={(e) => {
-            if (projectTypeId === AUTO) runClassification(e.target.value);
-          }}
-          placeholder="Describe your product, feature, or software requirement..."
-          className="mt-2 min-h-44 resize-y bg-background font-mono text-sm leading-relaxed"
-          aria-describedby="requirement-help"
-        />
-        <p id="requirement-help" className="mt-2 text-xs text-muted-foreground">
-          Describe what you want to build. The Factory will determine the appropriate project type,
-          technology, agents, architecture and execution workflow.
-        </p>
-        {errors["requirement"] && (
-          <p role="alert" className="mt-2 text-xs text-destructive">
-            {errors["requirement"]}
-          </p>
-        )}
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          <span className="mono-label">Try an example</span>
-          {EXAMPLES.map((ex) => (
-            <button
-              key={ex.label}
-              type="button"
-              onClick={() => applyExample(ex.text)}
-              className="rounded-md border border-border bg-surface px-2 py-1 text-xs text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
-            >
-              {ex.label}
-            </button>
-          ))}
-        </div>
-      </section>
-
-      {/* 2 — PROJECT TYPE */}
-      <section className="flex flex-col gap-3" aria-labelledby="project-type">
-        <h2 id="project-type" className="mono-label">
-          Project type
-        </h2>
-        {catalogQuery.isPending ? (
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            {Array.from({ length: 8 }).map((_, i) => (
-              <Skeleton key={i} className="h-28 rounded-lg" />
-            ))}
+      <section className="panel px-4 py-8 sm:px-8 sm:py-12">
+        <div className="mx-auto flex w-full max-w-3xl flex-col gap-5">
+          <div>
+            <p className="mono-label">Universal AI Software Factory</p>
+            <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">
+              What do you want to build?
+            </h1>
+            <p className="mt-1.5 text-sm text-muted-foreground">
+              Describe your software in plain language. The Factory understands the request, plans
+              the architecture, selects the technologies and builds the project.
+            </p>
           </div>
-        ) : catalogQuery.isError ? (
-          <ErrorState error={catalogQuery.error} title="Factory capabilities unavailable" />
-        ) : (
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            <TypeCard
-              selected={projectTypeId === AUTO}
-              onSelect={() => selectType(AUTO)}
-              name="Auto-detect"
-              description="The Factory classifies the requirement and proposes a stack."
-              icon={<Sparkles className="size-3.5" aria-hidden="true" />}
+
+          <div>
+            <Label htmlFor="requirement" className="sr-only">
+              Software requirement
+            </Label>
+            <Textarea
+              id="requirement"
+              value={requirement}
+              onChange={(e) => setRequirement(e.target.value)}
+              placeholder="Describe the software you want the Factory to build…"
+              className="min-h-40 resize-y bg-background text-sm leading-relaxed"
             />
-            {catalog?.projectTypes.map((t) => (
-              <TypeCard
-                key={t.id}
-                selected={projectTypeId === t.id}
-                onSelect={() => selectType(t.id)}
-                name={t.name}
-                description={t.description}
-                examples={t.examples}
-                factories={t.factories}
-              />
+            {error && (
+              <p role="alert" className="mt-2 text-xs text-destructive">
+                {error}
+              </p>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="mono-label">Examples</span>
+            {EXAMPLES.map((ex) => (
+              <button
+                key={ex.label}
+                type="button"
+                onClick={() => setRequirement(ex.text)}
+                className="rounded-md border border-border bg-surface px-2.5 py-1 text-xs text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
+              >
+                {ex.label}
+              </button>
             ))}
           </div>
-        )}
-        {errors["projectType"] && (
-          <p role="alert" className="text-xs text-destructive">
-            {errors["projectType"]}
-          </p>
-        )}
-      </section>
 
-      {/* 3 — FACTORY RECOMMENDATION */}
-      {projectTypeId === AUTO && (
-        <section className="panel p-4" aria-labelledby="recommendation">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 id="recommendation" className="mono-label">
-              Factory recommendation
-            </h2>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => runClassification(requirement)}
-              disabled={classify.isPending || requirement.trim().length < 20}
-            >
-              <Wand2 className="size-3.5" aria-hidden="true" />
-              {classify.isPending ? "Classifying…" : "Detect project"}
+          <div className="flex flex-wrap items-center gap-3">
+            <Button size="lg" onClick={submit} disabled={mutation.isPending}>
+              <Sparkles className="size-4" aria-hidden="true" />
+              {mutation.isPending ? "Factory is understanding your request…" : "Build project"}
             </Button>
+            <button
+              type="button"
+              onClick={() => setAdvanced((v) => !v)}
+              aria-expanded={advanced}
+              className="flex items-center gap-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground"
+            >
+              <ChevronDown
+                className={cn("size-3.5 transition-transform", advanced && "rotate-180")}
+                aria-hidden="true"
+              />
+              Advanced configuration
+            </button>
           </div>
 
-          {classify.isError ? (
-            <div className="mt-3">
-              <ErrorState error={classify.error} title="Classification unavailable" />
-            </div>
-          ) : classification && projectType ? (
-            <div className="mt-3 flex flex-col gap-3">
-              <div className="flex flex-wrap items-center gap-2">
-                <StatusBadge tone="active" label={projectType.name} dot={false} />
-                {classification.confidence != null && (
-                  <StatusBadge
-                    tone="info"
-                    label={`confidence ${Math.round(classification.confidence * 100)}%`}
-                    dot={false}
-                  />
-                )}
-              </div>
-              <dl className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
-                {projectType.slots.map((slot) => (
-                  <div key={slot.id} className="rounded-md border border-border bg-surface p-2.5">
-                    <dt className="mono-label">{slot.label}</dt>
-                    <dd className="mt-1 text-sm text-foreground">
-                      {techName(selections[slot.id]) ?? "—"}
-                    </dd>
+          {advanced && (
+            <div className="rounded-md border border-border bg-surface p-4">
+              <p className="text-xs text-muted-foreground">
+                Optional. Leave everything on auto and the Factory decides the project type and
+                technologies itself.
+              </p>
+              <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                <div className="flex flex-col gap-1.5">
+                  <Label htmlFor="project-type" className="text-xs text-muted-foreground">
+                    Project type
+                  </Label>
+                  <Select
+                    value={projectTypeId}
+                    onValueChange={(v) => {
+                      setProjectTypeId(v);
+                      setSelections({});
+                    }}
+                  >
+                    <SelectTrigger id="project-type">
+                      <SelectValue placeholder="Factory decides" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value={AUTO}>Factory decides</SelectItem>
+                      {(catalog?.projectTypes ?? []).map((t) => (
+                        <SelectItem key={t.id} value={t.id}>
+                          {t.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {(projectType?.slots ?? []).map((slot) => (
+                  <div key={slot.id} className="flex flex-col gap-1.5">
+                    <Label htmlFor={`slot-${slot.id}`} className="text-xs text-muted-foreground">
+                      {slot.label}
+                    </Label>
+                    <Select
+                      value={selections[slot.id] ?? ""}
+                      onValueChange={(v) => setSelections((s) => ({ ...s, [slot.id]: v }))}
+                    >
+                      <SelectTrigger id={`slot-${slot.id}`}>
+                        <SelectValue placeholder="Factory decides" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {slot.optionIds.map((id) => (
+                          <SelectItem key={id} value={id}>
+                            {catalog?.technologies.find((t) => t.id === id)?.name ?? id}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   </div>
                 ))}
-              </dl>
-              <FactoryList factories={classification.factories} />
-              {!customizing && (
-                <div className="flex flex-wrap gap-2">
-                  <Button size="sm" variant="secondary" onClick={() => setCustomizing(false)}>
-                    <Check className="size-3.5" aria-hidden="true" />
-                    Accept recommendation
-                  </Button>
-                  <Button size="sm" variant="outline" onClick={() => setCustomizing(true)}>
-                    Customize
-                  </Button>
-                </div>
-              )}
-            </div>
-          ) : (
-            <p className="mt-3 text-xs text-muted-foreground">
-              Describe the requirement above, then let the Factory classify it. The Console never
-              guesses a project type on its own.
-            </p>
-          )}
-        </section>
-      )}
 
-      {/* 4 — CONFIGURATION */}
-      {projectType && customizing && (
-        <section className="panel flex flex-col gap-3 p-4" aria-labelledby="configuration">
-          <h2 id="configuration" className="mono-label">
-            {projectType.name} configuration
-          </h2>
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-            {projectType.slots.map((slot) => (
-              <div key={slot.id} className="flex flex-col gap-1.5">
-                <Label htmlFor={`slot-${slot.id}`} className="text-xs text-muted-foreground">
-                  {slot.label}
-                  {slot.required && <span className="text-destructive"> *</span>}
-                </Label>
-                <Select
-                  value={selections[slot.id] ?? ""}
-                  onValueChange={(v) => setSelections((s) => ({ ...s, [slot.id]: v }))}
-                >
-                  <SelectTrigger id={`slot-${slot.id}`}>
-                    <SelectValue placeholder="Select…" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {slot.optionIds.map((id) => {
-                      const t = catalog?.technologies.find((x) => x.id === id);
-                      return (
-                        <SelectItem key={id} value={id}>
-                          {t?.name ?? id}
+                <div className="flex flex-col gap-1.5">
+                  <Label htmlFor="quality" className="text-xs text-muted-foreground">
+                    Quality level
+                  </Label>
+                  <Select value={qualityLevel} onValueChange={setQualityLevel}>
+                    <SelectTrigger id="quality">
+                      <SelectValue placeholder="Factory default" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {(catalog?.qualityLevels ?? []).map((q) => (
+                        <SelectItem key={q} value={q}>
+                          {q}
                         </SelectItem>
-                      );
-                    })}
-                  </SelectContent>
-                </Select>
-                {errors[slot.id] && (
-                  <p role="alert" className="text-xs text-destructive">
-                    {errors[slot.id]}
-                  </p>
-                )}
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
               </div>
-            ))}
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="quality" className="text-xs text-muted-foreground">
-                Quality Level
-              </Label>
-              <Select value={qualityLevel} onValueChange={setQualityLevel}>
-                <SelectTrigger id="quality">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {(catalog?.qualityLevels ?? ["Production"]).map((q) => (
-                    <SelectItem key={q} value={q}>
-                      {q}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
             </div>
-          </div>
-        </section>
-      )}
-
-      {/* 5 — FULL-STACK ARCHITECTURE PREVIEW */}
-      {projectType?.id === "full_stack" && (
-        <section className="panel p-4" aria-labelledby="architecture">
-          <h2 id="architecture" className="mono-label">
-            Architecture preview
-          </h2>
-          <div className="mt-3 grid gap-3 lg:grid-cols-3">
-            <ArchNode title="Frontend" value={techName(selections["frontend"]) ?? "—"} />
-            <ArchNode title="API Contract" value={techName(selections["apiContract"]) ?? "—"} />
-            <ArchNode title="Backend" value={techName(selections["backend"]) ?? "—"} />
-            <ArchNode title="Database" value={techName(selections["database"]) ?? "—"} />
-            <ArchNode title="AI" value={techName(selections["ai"]) ?? "None"} />
-            <ArchNode title="Quality" value={qualityLevel} />
-          </div>
-        </section>
-      )}
-
-      {/* 6 — GENERATION PLAN */}
-      <section className="panel p-4" aria-labelledby="plan">
-        <h2 id="plan" className="mono-label">
-          Generation plan
-        </h2>
-        {projectType ? (
-          <>
-            <dl className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
-              <PlanItem label="Type" value={projectType.name} />
-              {projectType.slots.map((slot) => (
-                <PlanItem
-                  key={slot.id}
-                  label={slot.label}
-                  value={techName(selections[slot.id]) ?? "—"}
-                />
-              ))}
-              <PlanItem label="Quality" value={qualityLevel} />
-            </dl>
-            <div className="mt-3">
-              <FactoryList factories={classification?.factories ?? projectType.factories} />
-            </div>
-          </>
-        ) : (
-          <p className="mt-3 text-xs text-muted-foreground">
-            The plan appears once a project type is detected or selected.
-          </p>
-        )}
-
-        <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-border pt-4">
-          <Button onClick={submit} disabled={mutation.isPending}>
-            <Sparkles className="size-4" aria-hidden="true" />
-            {mutation.isPending ? "Submitting to Factory…" : "Generate Project"}
-          </Button>
-          <p className="text-xs text-muted-foreground">
-            Generation runs entirely in the Factory. The Console only submits intent and follows the
-            execution.
-          </p>
+          )}
         </div>
       </section>
 
-      {mutation.isError && <ErrorState error={mutation.error} title="Generation not started" />}
+      <DemoNotice context="the optional advanced configuration catalog" />
+
+      {mutation.isError && (
+        <div className="flex flex-col gap-3">
+          <ErrorState
+            error={mutation.error}
+            title="Factory generation failed"
+            onRetry={() => submit()}
+          />
+        </div>
+      )}
     </>
   );
 }
 
-function TypeCard({
-  selected,
-  onSelect,
-  name,
-  description,
-  examples,
-  factories,
-  icon,
+function FactoryPlanView({
+  result,
+  onRestart,
+  onViewExecution,
+  onOpenProject,
 }: {
-  selected: boolean;
-  onSelect: () => void;
-  name: string;
-  description: string;
-  examples?: string[];
-  factories?: string[];
-  icon?: ReactNode;
+  result: GenerationResult;
+  onRestart: () => void;
+  onViewExecution: (id: string) => void;
+  onOpenProject: (id: string) => void;
 }) {
-  return (
-    <button
-      type="button"
-      onClick={onSelect}
-      aria-pressed={selected}
-      className={cn(
-        "panel flex flex-col gap-1.5 p-3 text-left transition-colors",
-        selected ? "border-primary/50 bg-primary/5" : "hover:border-border-strong",
-      )}
-    >
-      <span className="flex items-center gap-1.5 text-sm font-semibold">
-        {icon}
-        {name}
-      </span>
-      <span className="text-xs text-muted-foreground">{description}</span>
-      {examples && (
-        <span className="mono-label truncate">{examples.slice(0, 3).join(" · ")}</span>
-      )}
-      {factories && (
-        <span className="text-[11px] text-muted-foreground">
-          {factories.length === 1 ? factories[0] : `${factories.length} factories`}
-        </span>
-      )}
-    </button>
-  );
-}
+  const { plan } = result;
+  const rows: { label: string; value: string }[] = [
+    ["Project", plan.projectName],
+    ["Understanding", plan.understanding],
+    ["Project type", plan.projectType],
+    ["Architecture", plan.architecture],
+    ["Frontend", plan.frontend],
+    ["Backend", plan.backend],
+    ["Database", plan.database],
+    ["API contract", plan.apiContract],
+    ["AI", plan.ai],
+    ["Status", result.status],
+  ]
+    .filter((entry): entry is [string, string] => Boolean(entry[1]))
+    .map(([label, value]) => ({ label, value }));
 
-function FactoryList({ factories }: { factories: string[] }) {
   return (
-    <div className="flex flex-wrap items-center gap-1.5">
-      <span className="mono-label">Factories</span>
-      {factories.map((f) => (
-        <StatusBadge key={f} tone="neutral" label={f} dot={false} />
-      ))}
-    </div>
-  );
-}
+    <>
+      <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="mono-label">Factory plan</p>
+          <h1 className="mt-1 text-xl font-semibold tracking-tight">
+            {plan.projectName ?? "Your project"}
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Produced by the Factory from your requirement. Everything shown here was decided by the
+            Factory, not by this Console.
+          </p>
+        </div>
+        <Button variant="outline" size="sm" onClick={onRestart}>
+          <RotateCcw className="size-3.5" aria-hidden="true" />
+          New request
+        </Button>
+      </header>
 
-function PlanItem({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="rounded-md border border-border bg-surface p-2.5">
-      <dt className="mono-label">{label}</dt>
-      <dd className="mt-1 truncate text-sm text-foreground">{value}</dd>
-    </div>
-  );
-}
+      <section className="panel p-4">
+        {rows.length > 0 ? (
+          <dl className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+            {rows.map((row) => (
+              <div key={row.label} className="rounded-md border border-border bg-surface p-2.5">
+                <dt className="mono-label">{row.label}</dt>
+                <dd className="mt-1 text-sm text-foreground">{row.value}</dd>
+              </div>
+            ))}
+          </dl>
+        ) : (
+          <p className="text-sm text-muted-foreground">
+            The Factory accepted the request but returned no plan details.
+          </p>
+        )}
 
-function ArchNode({ title, value }: { title: string; value: string }) {
-  return (
-    <div className="rounded-md border border-border bg-surface p-3">
-      <div className="mono-label">{title}</div>
-      <div className="mt-1 font-mono text-sm text-foreground">{value}</div>
-    </div>
+        {plan.factories.length > 0 && (
+          <div className="mt-3 flex flex-wrap items-center gap-1.5">
+            <span className="mono-label">Factories</span>
+            {plan.factories.map((f) => (
+              <StatusBadge key={f} tone="neutral" label={f} dot={false} />
+            ))}
+          </div>
+        )}
+
+        {plan.rationale && (
+          <p className="mt-3 text-sm text-muted-foreground">{plan.rationale}</p>
+        )}
+
+        <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-border pt-4">
+          {result.executionId && (
+            <Button onClick={() => onViewExecution(result.executionId as string)}>
+              View generation
+              <ArrowRight className="size-4" aria-hidden="true" />
+            </Button>
+          )}
+          {result.projectId && (
+            <Button variant="outline" onClick={() => onOpenProject(result.projectId as string)}>
+              Open project
+            </Button>
+          )}
+        </div>
+      </section>
+    </>
   );
 }

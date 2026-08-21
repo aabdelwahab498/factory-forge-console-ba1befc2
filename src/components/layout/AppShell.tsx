@@ -49,24 +49,28 @@ type NavItem = { to: string; label: string; icon: typeof Gauge };
 const NAV: { group: string | null; items: NavItem[] }[] = [
   { group: null, items: [{ to: "/", label: "Overview", icon: LayoutDashboard }] },
   {
-    group: "Workspace",
+    group: "Factory",
     items: [
+      { to: "/generation", label: "Generate", icon: Sparkles },
       { to: "/projects", label: "Projects", icon: FolderGit2 },
-      { to: "/generation", label: "Generation", icon: Sparkles },
       { to: "/executions", label: "Executions", icon: Activity },
       { to: "/artifacts", label: "Artifacts", icon: Boxes },
     ],
   },
   {
-    group: "Quality",
+    group: "Observability",
     items: [
-      { to: "/quality", label: "Quality Gates", icon: ShieldCheck },
+      { to: "/quality", label: "Quality", icon: ShieldCheck },
+      { to: "/security", label: "Security", icon: Blocks },
+      { to: "/approvals", label: "Approvals", icon: Bell },
       { to: "/validation", label: "Validation", icon: FileCode2 },
     ],
   },
   {
-    group: "System",
+    group: "Operations",
     items: [
+      { to: "/finops", label: "FinOps", icon: Gauge },
+      { to: "/sla", label: "SLA", icon: Gauge },
       { to: "/agents", label: "Agents", icon: CircuitBoard },
       { to: "/workflows", label: "Workflows", icon: WorkflowIcon },
       { to: "/settings", label: "Settings", icon: Settings },
@@ -77,15 +81,20 @@ const NAV: { group: string | null; items: NavItem[] }[] = [
 const TITLES: Record<string, string> = {
   "/": "Overview",
   "/projects": "Projects",
-  "/generation": "Generation",
+  "/generation": "Generate",
   "/executions": "Executions",
   "/artifacts": "Artifacts",
-  "/quality": "Quality Gates",
+  "/quality": "Quality",
+  "/security": "Security",
+  "/approvals": "Approvals",
+  "/finops": "FinOps",
+  "/sla": "SLA",
   "/validation": "Validation",
   "/agents": "Agents",
   "/workflows": "Workflows",
   "/settings": "Settings",
 };
+
 
 export function AppShell({ children }: { children: ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);

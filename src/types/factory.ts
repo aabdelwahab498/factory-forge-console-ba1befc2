@@ -110,6 +110,8 @@ export interface ExecutionDetail extends Execution {
   artifactIds: string[];
   qualityReportId: string | null;
   errors: ExecutionError[];
+  /** Completion figures reported by the Factory; absent while running. */
+  summary?: ExecutionSummary;
 }
 
 export type ArtifactType =
@@ -271,5 +273,96 @@ export interface GenerationConfiguration {
   projectType?: string | undefined;
   /** slotId -> technology id */
   selections: Record<string, string>;
-  qualityLevel: string;
+  qualityLevel?: string | undefined;
+}
+
+/* ------------------------------------------------------------------ *
+ * Platform contracts — dashboard, governance and tenant operations.
+ * Every field is optional-tolerant: the Console renders only what the
+ * Factory backend actually returns and never fabricates a value.
+ * ------------------------------------------------------------------ */
+
+export interface DashboardSummary {
+  totalProjects: number | null;
+  agentRoles: number | null;
+  pendingApprovals: number | null;
+  systemStatus: ComponentStatus;
+  averageQuality: number | null;
+  llmTokensUsed: number | null;
+  llmCostUsd: number | null;
+}
+
+export type ApprovalStatus = "pending" | "approved" | "rejected" | "expired" | "unknown";
+
+export interface ApprovalRequest {
+  id: string;
+  title: string;
+  gate: string;
+  projectId: string | null;
+  projectName: string | null;
+  requestedAt: string;
+  status: ApprovalStatus;
+  summary: string;
+  decidedBy?: string | null;
+  decidedAt?: string | null;
+}
+
+export interface SecurityLogEntry {
+  id: string;
+  ts: string;
+  severity: "info" | "low" | "medium" | "high" | "critical" | "unknown";
+  category: string;
+  actor: string | null;
+  message: string;
+  projectId?: string | null;
+}
+
+export interface FinOpsSummary {
+  tokensUsed: number | null;
+  tokenBudget: number | null;
+  costUsd: number | null;
+  budgetUsd: number | null;
+  period: string | null;
+  byModel: { model: string; tokens: number | null; costUsd: number | null }[];
+}
+
+export interface SlaPolicy {
+  tier: string | null;
+  uptimeTargetPct: number | null;
+  uptimeActualPct: number | null;
+  supportWindow: string | null;
+  responseTimeTarget: string | null;
+  generationTimeTargetMinutes: number | null;
+  commitments: { id: string; name: string; target: string; actual: string | null; met: boolean | null }[];
+}
+
+/** Factory plan returned by POST /projects/generate — display-only. */
+export interface FactoryPlan {
+  projectName: string | null;
+  understanding: string | null;
+  projectType: string | null;
+  architecture: string | null;
+  frontend: string | null;
+  backend: string | null;
+  database: string | null;
+  ai: string | null;
+  apiContract: string | null;
+  factories: string[];
+  rationale: string | null;
+}
+
+export interface GenerationResult {
+  projectId: string | null;
+  executionId: string | null;
+  status: string | null;
+  plan: FactoryPlan;
+}
+
+/** Completion figures reported by the Factory once an execution ends. */
+export interface ExecutionSummary {
+  filesGenerated: number | null;
+  validation: GateStatus;
+  security: GateStatus;
+  qualityScore: number | null;
+  architecture: string | null;
 }
