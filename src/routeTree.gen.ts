@@ -10,33 +10,167 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AgentsRouteImport } from './routes/agents'
+import { Route as ArtifactsRouteImport } from './routes/artifacts'
+import { Route as GenerationRouteImport } from './routes/generation'
+import { Route as ProjectsRouteImport } from './routes/projects'
+import { Route as QualityRouteImport } from './routes/quality'
+import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as ValidationRouteImport } from './routes/validation'
+import { Route as WorkflowsRouteImport } from './routes/workflows'
+import { Route as ExecutionsIndexRouteImport } from './routes/executions.index'
+import { Route as ExecutionsExecutionIdRouteImport } from './routes/executions.$executionId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AgentsRoute = AgentsRouteImport.update({
+  id: '/agents',
+  path: '/agents',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ArtifactsRoute = ArtifactsRouteImport.update({
+  id: '/artifacts',
+  path: '/artifacts',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GenerationRoute = GenerationRouteImport.update({
+  id: '/generation',
+  path: '/generation',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProjectsRoute = ProjectsRouteImport.update({
+  id: '/projects',
+  path: '/projects',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const QualityRoute = QualityRouteImport.update({
+  id: '/quality',
+  path: '/quality',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ValidationRoute = ValidationRouteImport.update({
+  id: '/validation',
+  path: '/validation',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WorkflowsRoute = WorkflowsRouteImport.update({
+  id: '/workflows',
+  path: '/workflows',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ExecutionsIndexRoute = ExecutionsIndexRouteImport.update({
+  id: '/executions/',
+  path: '/executions/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ExecutionsExecutionIdRoute = ExecutionsExecutionIdRouteImport.update({
+  id: '/executions/$executionId',
+  path: '/executions/$executionId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/agents': typeof AgentsRoute
+  '/artifacts': typeof ArtifactsRoute
+  '/generation': typeof GenerationRoute
+  '/projects': typeof ProjectsRoute
+  '/quality': typeof QualityRoute
+  '/settings': typeof SettingsRoute
+  '/validation': typeof ValidationRoute
+  '/workflows': typeof WorkflowsRoute
+  '/executions/$executionId': typeof ExecutionsExecutionIdRoute
+  '/executions/': typeof ExecutionsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/agents': typeof AgentsRoute
+  '/artifacts': typeof ArtifactsRoute
+  '/generation': typeof GenerationRoute
+  '/projects': typeof ProjectsRoute
+  '/quality': typeof QualityRoute
+  '/settings': typeof SettingsRoute
+  '/validation': typeof ValidationRoute
+  '/workflows': typeof WorkflowsRoute
+  '/executions/$executionId': typeof ExecutionsExecutionIdRoute
+  '/executions': typeof ExecutionsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/agents': typeof AgentsRoute
+  '/artifacts': typeof ArtifactsRoute
+  '/generation': typeof GenerationRoute
+  '/projects': typeof ProjectsRoute
+  '/quality': typeof QualityRoute
+  '/settings': typeof SettingsRoute
+  '/validation': typeof ValidationRoute
+  '/workflows': typeof WorkflowsRoute
+  '/executions/$executionId': typeof ExecutionsExecutionIdRoute
+  '/executions/': typeof ExecutionsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/agents'
+    | '/artifacts'
+    | '/generation'
+    | '/projects'
+    | '/quality'
+    | '/settings'
+    | '/validation'
+    | '/workflows'
+    | '/executions/$executionId'
+    | '/executions/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/agents'
+    | '/artifacts'
+    | '/generation'
+    | '/projects'
+    | '/quality'
+    | '/settings'
+    | '/validation'
+    | '/workflows'
+    | '/executions/$executionId'
+    | '/executions'
+  id:
+    | '__root__'
+    | '/'
+    | '/agents'
+    | '/artifacts'
+    | '/generation'
+    | '/projects'
+    | '/quality'
+    | '/settings'
+    | '/validation'
+    | '/workflows'
+    | '/executions/$executionId'
+    | '/executions/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AgentsRoute: typeof AgentsRoute
+  ArtifactsRoute: typeof ArtifactsRoute
+  GenerationRoute: typeof GenerationRoute
+  ProjectsRoute: typeof ProjectsRoute
+  QualityRoute: typeof QualityRoute
+  SettingsRoute: typeof SettingsRoute
+  ValidationRoute: typeof ValidationRoute
+  WorkflowsRoute: typeof WorkflowsRoute
+  ExecutionsExecutionIdRoute: typeof ExecutionsExecutionIdRoute
+  ExecutionsIndexRoute: typeof ExecutionsIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +182,91 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/agents': {
+      id: '/agents'
+      path: '/agents'
+      fullPath: '/agents'
+      preLoaderRoute: typeof AgentsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/artifacts': {
+      id: '/artifacts'
+      path: '/artifacts'
+      fullPath: '/artifacts'
+      preLoaderRoute: typeof ArtifactsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/generation': {
+      id: '/generation'
+      path: '/generation'
+      fullPath: '/generation'
+      preLoaderRoute: typeof GenerationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/projects': {
+      id: '/projects'
+      path: '/projects'
+      fullPath: '/projects'
+      preLoaderRoute: typeof ProjectsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/quality': {
+      id: '/quality'
+      path: '/quality'
+      fullPath: '/quality'
+      preLoaderRoute: typeof QualityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/validation': {
+      id: '/validation'
+      path: '/validation'
+      fullPath: '/validation'
+      preLoaderRoute: typeof ValidationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/workflows': {
+      id: '/workflows'
+      path: '/workflows'
+      fullPath: '/workflows'
+      preLoaderRoute: typeof WorkflowsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/executions/': {
+      id: '/executions/'
+      path: '/executions'
+      fullPath: '/executions/'
+      preLoaderRoute: typeof ExecutionsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/executions/$executionId': {
+      id: '/executions/$executionId'
+      path: '/executions/$executionId'
+      fullPath: '/executions/$executionId'
+      preLoaderRoute: typeof ExecutionsExecutionIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AgentsRoute: AgentsRoute,
+  ArtifactsRoute: ArtifactsRoute,
+  GenerationRoute: GenerationRoute,
+  ProjectsRoute: ProjectsRoute,
+  QualityRoute: QualityRoute,
+  SettingsRoute: SettingsRoute,
+  ValidationRoute: ValidationRoute,
+  WorkflowsRoute: WorkflowsRoute,
+  ExecutionsExecutionIdRoute: ExecutionsExecutionIdRoute,
+  ExecutionsIndexRoute: ExecutionsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
