@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { IS_LIVE, FactoryApiError, factoryFetch } from "./client";
+import { factoryFetch } from "./client";
 import { num, str, strList, unwrap } from "./normalize";
 import type { GenerationConfiguration, GenerationResult } from "@/types/factory";
 
@@ -50,13 +50,6 @@ function toResult(payload: unknown): GenerationResult {
  */
 export async function startGeneration(input: GenerationRequestInput): Promise<GenerationResult> {
   const payload = generationRequestSchema.parse(input);
-  if (!IS_LIVE) {
-    throw new FactoryApiError(
-      "The Factory Control Plane is not configured, so no generation can be started.",
-      0,
-      "not_configured",
-    );
-  }
   const body: Record<string, unknown> = { requirement: payload.requirement };
   if (payload.projectType) body["project_type"] = payload.projectType;
   if (Object.keys(payload.selections).length > 0) body["technologies"] = payload.selections;
@@ -72,7 +65,6 @@ export async function startGeneration(input: GenerationRequestInput): Promise<Ge
 
 /** Starts execution for a project the backend has already planned. */
 export async function executeProject(projectId: string): Promise<{ executionId: string | null }> {
-  if (!IS_LIVE) throw new FactoryApiError("The Factory Control Plane is not configured.", 0, "not_configured");
   const raw = unwrap(await factoryFetch<unknown>(`/v1/projects/${projectId}/execute`, { method: "POST" }), "execution");
   return { executionId: str(raw, "executionId", "execution_id", "id") };
 }
