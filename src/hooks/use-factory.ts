@@ -1,9 +1,4 @@
-import {
-  useMutation,
-  useQuery,
-  useQueryClient,
-  type UseQueryResult,
-} from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient, type UseQueryResult } from "@tanstack/react-query";
 import { useHydrated } from "./use-hydrated";
 import { getActivity, getFactoryHealth, getFactoryStats } from "@/api/factory";
 import { getProject, listProjects } from "@/api/projects";
@@ -32,7 +27,8 @@ function useFactoryQuery<T>(
   key: readonly unknown[],
   queryFn: () => Promise<T>,
   enabled = true,
-  refetchInterval?: number | false | ((query: { state: { data: T | undefined } }) => number | false),
+  refetchInterval?:
+    number | false | ((query: { state: { data: T | undefined } }) => number | false),
 ): UseQueryResult<T, unknown> & { isPending: boolean } {
   const hydrated = useHydrated();
   const query = useQuery({
@@ -65,24 +61,22 @@ export const useProject = (id: string) => useFactoryQuery(["projects", id], () =
 
 export const useExecutions = () => useFactoryQuery(["executions"], listExecutions);
 
-const TERMINAL: ExecutionStatus[] = ["passed", "failed", "cancelled"];
+/** Terminal states reported by the Factory backend; polling stops on these. */
+const TERMINAL: ExecutionStatus[] = ["completed", "passed", "failed", "cancelled"];
 
 /**
  * Live execution monitor. Polls the real backend every 2s and stops as soon as
  * the Factory reports a terminal state — no simulated progress, no leaked timers.
  */
 export const useExecution = (id: string) =>
-  useFactoryQuery(
-    ["executions", id],
-    () => getExecution(id),
-    true,
-    ((query: { state: { data: ExecutionDetail | undefined } }) =>
-      query.state.data && TERMINAL.includes(query.state.data.status) ? false : 2000) as never,
-  );
+  useFactoryQuery(["executions", id], () => getExecution(id), true, ((query: {
+    state: { data: ExecutionDetail | undefined };
+  }) => (query.state.data && TERMINAL.includes(query.state.data.status) ? false : 2000)) as never);
 
 export const useArtifacts = () => useFactoryQuery(["artifacts"], listArtifacts);
 
-export const useQualityOverview = () => useFactoryQuery(["quality", "overview"], getQualityOverview);
+export const useQualityOverview = () =>
+  useFactoryQuery(["quality", "overview"], getQualityOverview);
 
 export const useQualityReport = (id: string | null) =>
   useFactoryQuery(["quality", "report", id], () => getQualityReport(id as string), Boolean(id));

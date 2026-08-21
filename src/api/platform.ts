@@ -55,7 +55,11 @@ export async function listApprovals(): Promise<ApprovalRequest[]> {
   }));
 }
 
-export async function decideApproval(id: string, approve: boolean, comment?: string): Promise<void> {
+export async function decideApproval(
+  id: string,
+  approve: boolean,
+  comment?: string,
+): Promise<void> {
   await factoryFetch<unknown>(`/v1/approvals/${id}/decide`, {
     method: "POST",
     body: JSON.stringify({
@@ -75,7 +79,8 @@ export async function listSecurityLogs(): Promise<SecurityLogEntry[]> {
       return {
         id: str(raw, "id", "eventId") ?? `sec_${i}`,
         ts: str(raw, "ts", "timestamp", "createdAt") ?? new Date().toISOString(),
-        severity: (SEVERITIES.find((s) => s === severity) ?? "unknown") as SecurityLogEntry["severity"],
+        severity: (SEVERITIES.find((s) => s === severity) ??
+          "unknown") as SecurityLogEntry["severity"],
         category: str(raw, "category", "type", "kind") ?? "event",
         actor: str(raw, "actor", "user", "source"),
         message: str(raw, "message", "description", "detail") ?? "",

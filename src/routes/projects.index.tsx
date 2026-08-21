@@ -119,7 +119,11 @@ function ProjectsPage() {
             <SelectItem value="name">Name</SelectItem>
           </SelectContent>
         </Select>
-        <div className="flex rounded-md border border-border p-0.5" role="group" aria-label="View mode">
+        <div
+          className="flex rounded-md border border-border p-0.5"
+          role="group"
+          aria-label="View mode"
+        >
           <Button
             variant={view === "grid" ? "secondary" : "ghost"}
             size="icon"

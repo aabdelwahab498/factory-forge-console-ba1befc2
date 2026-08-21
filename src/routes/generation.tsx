@@ -79,7 +79,7 @@ function GenerationPage() {
 
   const catalog = catalogQuery.data;
   const projectType = useMemo(
-    () => catalog?.projectTypes.find((p) => p.id === projectTypeId) ?? null,
+    () => catalog?.projectTypes?.find((p) => p.id === projectTypeId) ?? null,
     [catalog, projectTypeId],
   );
 
@@ -237,7 +237,7 @@ function GenerationPage() {
                       <SelectContent>
                         {slot.optionIds.map((id) => (
                           <SelectItem key={id} value={id}>
-                            {catalog?.technologies.find((t) => t.id === id)?.name ?? id}
+                            {catalog?.technologies?.find((t) => t.id === id)?.name ?? id}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -354,9 +354,7 @@ function FactoryPlanView({
           </div>
         )}
 
-        {plan.rationale && (
-          <p className="mt-3 text-sm text-muted-foreground">{plan.rationale}</p>
-        )}
+        {plan.rationale && <p className="mt-3 text-sm text-muted-foreground">{plan.rationale}</p>}
 
         <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-border pt-4">
           {result.executionId && (

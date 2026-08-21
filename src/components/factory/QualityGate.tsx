@@ -47,7 +47,10 @@ function CategoryRow({ category }: { category: QualityReport["categories"][numbe
       >
         <span className="flex items-center gap-2 text-sm font-medium">
           <ChevronDown
-            className={cn("size-3.5 text-muted-foreground transition-transform", open && "rotate-180")}
+            className={cn(
+              "size-3.5 text-muted-foreground transition-transform",
+              open && "rotate-180",
+            )}
             aria-hidden="true"
           />
           {category.name}

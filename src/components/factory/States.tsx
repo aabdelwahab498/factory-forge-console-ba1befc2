@@ -42,20 +42,36 @@ export function ErrorState({
   onRetry?: () => void;
   title?: string;
 }) {
-  const notConfigured = error instanceof FactoryApiError && error.code === "not_configured";
-  const unreachable = error instanceof FactoryApiError && error.code === "unreachable";
-  const heading =
-    title ??
-    (notConfigured
-      ? "Factory backend not configured"
-      : unreachable
-        ? "Factory backend unavailable"
-        : "Factory request failed");
-  const message = notConfigured
-    ? "No Factory backend URL is configured for this Console, so no data can be shown."
-    : unreachable
-      ? "The Console could not reach the Universal AI Software Factory. Check the backend connection and try again."
-      : "The Factory backend returned an error while handling this request. Nothing is shown in its place.";
+  const apiError = error instanceof FactoryApiError ? error : null;
+  const code = apiError?.code ?? "unknown_error";
+  const notConfigured = code === "not_configured";
+
+  const HEADINGS: Record<string, string> = {
+    not_configured: "Factory backend not configured",
+    unreachable: "Factory backend unavailable",
+    timeout: "Factory backend timed out",
+    server_error: "Factory backend error",
+    request_error: "Factory request rejected",
+    invalid_response: "Unexpected Factory response",
+  };
+  const MESSAGES: Record<string, string> = {
+    not_configured:
+      "No Factory backend URL is configured for this Console, so no data can be shown.",
+    unreachable:
+      "The Console could not reach the Universal AI Software Factory. Check the backend connection and try again.",
+    timeout:
+      "The Factory backend accepted the request but did not respond in time. Nothing is shown in its place.",
+    server_error: `The Factory backend failed while handling this request (HTTP ${apiError?.status ?? 500}).`,
+    request_error: `The Factory backend rejected this request (HTTP ${apiError?.status ?? 400}).`,
+    invalid_response:
+      "The Factory backend returned a response the Console could not parse. Nothing is shown in its place.",
+  };
+
+  const heading = title ?? HEADINGS[code] ?? "Factory request failed";
+  const message =
+    (apiError && code !== "not_configured" && code !== "unreachable" && apiError.message) ||
+    MESSAGES[code] ||
+    "The Factory backend returned an error while handling this request. Nothing is shown in its place.";
 
   return (
     <div

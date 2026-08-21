@@ -8,22 +8,10 @@ export type DataSource = "live" | "demo";
 
 /** Explicit, honest state model. Never assume success. */
 export type ResourceState =
-  | "idle"
-  | "loading"
-  | "running"
-  | "success"
-  | "warning"
-  | "error"
-  | "unknown";
+  "idle" | "loading" | "running" | "success" | "warning" | "error" | "unknown";
 
 export type ExecutionStatus =
-  | "queued"
-  | "running"
-  | "validating"
-  | "passed"
-  | "failed"
-  | "cancelled"
-  | "unknown";
+  "queued" | "running" | "validating" | "completed" | "passed" | "failed" | "cancelled" | "unknown";
 
 export type GateStatus = "pass" | "fail" | "warning" | "not_available";
 
@@ -63,12 +51,7 @@ export interface Project {
 }
 
 export type PipelineStepState =
-  | "pending"
-  | "running"
-  | "completed"
-  | "warning"
-  | "failed"
-  | "skipped";
+  "pending" | "running" | "completed" | "warning" | "failed" | "skipped";
 
 export interface PipelineStep {
   id: string;
@@ -115,13 +98,7 @@ export interface ExecutionDetail extends Execution {
 }
 
 export type ArtifactType =
-  | "source_code"
-  | "architecture"
-  | "documentation"
-  | "tests"
-  | "report"
-  | "configuration"
-  | "build";
+  "source_code" | "architecture" | "documentation" | "tests" | "report" | "configuration" | "build";
 
 export interface Artifact {
   id: string;
@@ -333,7 +310,13 @@ export interface SlaPolicy {
   supportWindow: string | null;
   responseTimeTarget: string | null;
   generationTimeTargetMinutes: number | null;
-  commitments: { id: string; name: string; target: string; actual: string | null; met: boolean | null }[];
+  commitments: {
+    id: string;
+    name: string;
+    target: string;
+    actual: string | null;
+    met: boolean | null;
+  }[];
 }
 
 /** Factory plan returned by POST /projects/generate — display-only. */

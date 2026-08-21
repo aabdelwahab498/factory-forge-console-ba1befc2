@@ -52,7 +52,10 @@ function WorkflowsPage() {
                   </h2>
                   <p className="mt-1 text-sm text-muted-foreground">{w.description}</p>
                 </div>
-                <StatusBadge tone={w.status === "available" ? "success" : "neutral"} label={w.status} />
+                <StatusBadge
+                  tone={w.status === "available" ? "success" : "neutral"}
+                  label={w.status}
+                />
               </div>
               <div className="mt-4 flex flex-wrap items-center gap-1.5">
                 {w.stages.map((stage, i) => (

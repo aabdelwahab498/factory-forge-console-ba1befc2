@@ -95,7 +95,6 @@ const TITLES: Record<string, string> = {
   "/settings": "Settings",
 };
 
-
 export function AppShell({ children }: { children: ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
@@ -126,7 +125,12 @@ export function AppShell({ children }: { children: ReactNode }) {
           collapsed ? "w-16" : "w-60",
         )}
       >
-        <SidebarContent collapsed={collapsed} pathname={pathname} version={health.data?.version} status={health.data?.status ?? "unknown"} />
+        <SidebarContent
+          collapsed={collapsed}
+          pathname={pathname}
+          version={health.data?.version}
+          status={health.data?.status ?? "unknown"}
+        />
         <div className="border-t border-sidebar-border p-2">
           <Button
             variant="ghost"
@@ -144,7 +148,12 @@ export function AppShell({ children }: { children: ReactNode }) {
         <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-border bg-background/85 px-3 backdrop-blur sm:px-5">
           <Sheet>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Open navigation">
+              <Button
+                variant="ghost"
+                size="icon"
+                className="lg:hidden"
+                aria-label="Open navigation"
+              >
                 <Menu className="size-4" />
               </Button>
             </SheetTrigger>
@@ -228,7 +237,12 @@ export function AppShell({ children }: { children: ReactNode }) {
           {NAV.map((section) => (
             <CommandGroup key={section.group ?? "main"} heading={section.group ?? "Console"}>
               {section.items.map((item) => (
-                <CommandNavItem key={item.to} to={item.to} label={item.label} onDone={() => setCommandOpen(false)} />
+                <CommandNavItem
+                  key={item.to}
+                  to={item.to}
+                  label={item.label}
+                  onDone={() => setCommandOpen(false)}
+                />
               ))}
             </CommandGroup>
           ))}
@@ -310,8 +324,7 @@ function SidebarContent({
             )}
             <ul className="space-y-0.5">
               {section.items.map((item) => {
-                const active =
-                  item.to === "/" ? pathname === "/" : pathname.startsWith(item.to);
+                const active = item.to === "/" ? pathname === "/" : pathname.startsWith(item.to);
                 const Icon = item.icon;
                 return (
                   <li key={item.to}>
@@ -327,7 +340,10 @@ function SidebarContent({
                         collapsed && "justify-center px-0",
                       )}
                     >
-                      <Icon className={cn("size-4 shrink-0", active && "text-primary")} aria-hidden="true" />
+                      <Icon
+                        className={cn("size-4 shrink-0", active && "text-primary")}
+                        aria-hidden="true"
+                      />
                       {!collapsed && <span className="truncate">{item.label}</span>}
                     </Link>
                   </li>

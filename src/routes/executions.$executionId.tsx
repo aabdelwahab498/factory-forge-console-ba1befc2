@@ -182,7 +182,9 @@ function ExecutionDetailPage() {
                   </div>
                   <p className="mt-2 text-sm">{err.message}</p>
                   {err.hint && (
-                    <p className="mt-1 text-sm text-muted-foreground">Suggested action: {err.hint}</p>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      Suggested action: {err.hint}
+                    </p>
                   )}
                 </li>
               ))}

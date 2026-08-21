@@ -30,7 +30,9 @@ function toResult(payload: unknown): GenerationResult {
       understanding: str(plan, "understanding", "intent", "interpretation"),
       projectType: str(plan, "projectType", "type", "classification"),
       architecture:
-        typeof plan["architecture"] === "string" ? (plan["architecture"] as string) : str(arch, "name", "style"),
+        typeof plan["architecture"] === "string"
+          ? (plan["architecture"] as string)
+          : str(arch, "name", "style"),
       frontend: str(arch, "frontend", "frontendTechnology", "ui"),
       backend: str(arch, "backend", "backendTechnology", "api"),
       database: str(arch, "database", "databaseTechnology", "storage"),
@@ -65,7 +67,10 @@ export async function startGeneration(input: GenerationRequestInput): Promise<Ge
 
 /** Starts execution for a project the backend has already planned. */
 export async function executeProject(projectId: string): Promise<{ executionId: string | null }> {
-  const raw = unwrap(await factoryFetch<unknown>(`/v1/projects/${projectId}/execute`, { method: "POST" }), "execution");
+  const raw = unwrap(
+    await factoryFetch<unknown>(`/v1/projects/${projectId}/execute`, { method: "POST" }),
+    "execution",
+  );
   return { executionId: str(raw, "executionId", "execution_id", "id") };
 }
 
