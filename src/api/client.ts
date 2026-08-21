@@ -49,15 +49,34 @@ export async function factoryFetch<T>(path: string, init?: RequestInit): Promise
         ...(init?.headers ?? {}),
       },
     });
-  } catch {
+  } catch (cause) {
+    const aborted =
+      cause instanceof DOMException &&
+      (cause.name === "TimeoutError" || cause.name === "AbortError");
+    if (aborted) {
+      throw new FactoryApiError(
+        `The Factory backend did not respond within ${REQUEST_TIMEOUT_MS / 1000}s.`,
+        0,
+        "timeout",
+      );
+    }
     throw new FactoryApiError("The Factory backend could not be reached.", 0, "unreachable");
   }
 
   if (!res.ok) {
+    // Surface the backend's own error message when it sends one.
+    let detail = "";
+    try {
+      const body = (await res.clone().json()) as Record<string, unknown>;
+      const value = body["detail"] ?? body["message"] ?? body["error"];
+      if (typeof value === "string") detail = value;
+    } catch {
+      detail = "";
+    }
     throw new FactoryApiError(
-      `The Factory backend returned an error response (${res.status}).`,
+      detail || `The Factory backend returned an error response (${res.status}).`,
       res.status,
-      "http_error",
+      res.status >= 500 ? "server_error" : "request_error",
     );
   }
 

@@ -142,7 +142,9 @@ function ArtifactsPage() {
                     className="cursor-pointer border-b border-border last:border-0 hover:bg-accent/40"
                   >
                     <td className="px-4 py-2.5 font-mono text-xs text-primary">{a.name}</td>
-                    <td className="px-4 py-2.5 text-muted-foreground">{a.type.replace("_", " ")}</td>
+                    <td className="px-4 py-2.5 text-muted-foreground">
+                      {a.type.replace("_", " ")}
+                    </td>
                     <td className="px-4 py-2.5">{a.projectName}</td>
                     <td className="px-4 py-2.5 text-muted-foreground">
                       {formatRelative(a.createdAt)}

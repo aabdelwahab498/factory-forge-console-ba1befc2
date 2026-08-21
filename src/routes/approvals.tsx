@@ -78,9 +78,7 @@ function ApprovalsPage() {
                     <StatusBadge tone={tone[a.status]} label={a.status} />
                     <StatusBadge tone="info" label={a.gate} dot={false} />
                   </div>
-                  {a.summary && (
-                    <p className="mt-1.5 text-sm text-muted-foreground">{a.summary}</p>
-                  )}
+                  {a.summary && <p className="mt-1.5 text-sm text-muted-foreground">{a.summary}</p>}
                   <p className="mono-label mt-2">
                     {a.projectName ?? a.projectId ?? "No project"} · requested{" "}
                     {formatRelative(a.requestedAt)}

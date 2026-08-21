@@ -112,7 +112,6 @@ function OverviewPage() {
         </section>
       )}
 
-
       <section aria-labelledby="recent-executions" className="flex flex-col gap-3">
         <div className="flex items-center justify-between">
           <h2 id="recent-executions" className="text-sm font-semibold">
@@ -184,7 +183,9 @@ function OverviewPage() {
               <Stat
                 label="Validation rate"
                 value={
-                  quality.data?.validationRate != null ? `${quality.data.validationRate}%` : undefined
+                  quality.data?.validationRate != null
+                    ? `${quality.data.validationRate}%`
+                    : undefined
                 }
               />
             </dl>

@@ -87,11 +87,13 @@ function ExecutionsPage() {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            {["all", "queued", "running", "validating", "passed", "failed", "cancelled"].map((s) => (
-              <SelectItem key={s} value={s}>
-                {s === "all" ? "All statuses" : s}
-              </SelectItem>
-            ))}
+            {["all", "queued", "running", "validating", "passed", "failed", "cancelled"].map(
+              (s) => (
+                <SelectItem key={s} value={s}>
+                  {s === "all" ? "All statuses" : s}
+                </SelectItem>
+              ),
+            )}
           </SelectContent>
         </Select>
       </div>
@@ -101,7 +103,10 @@ function ExecutionsPage() {
       ) : executions.isError ? (
         <ErrorState error={executions.error} onRetry={() => void executions.refetch()} />
       ) : rows.length === 0 ? (
-        <EmptyState title="No executions" description="No Factory runs match the current filters." />
+        <EmptyState
+          title="No executions"
+          description="No Factory runs match the current filters."
+        />
       ) : (
         <ExecutionTable executions={rows} />
       )}

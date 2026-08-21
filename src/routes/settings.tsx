@@ -87,7 +87,9 @@ function SettingsPage() {
           <div className="mt-1 flex flex-wrap items-center gap-2">
             <HealthIndicator
               status={IS_CONFIGURED ? (health.isError ? "down" : "operational") : "unknown"}
-              text={IS_CONFIGURED ? (health.isError ? "Unreachable" : "Connected") : "Not configured"}
+              text={
+                IS_CONFIGURED ? (health.isError ? "Unreachable" : "Connected") : "Not configured"
+              }
             />
             <DataModeBadge />
             <Button size="sm" variant="outline" onClick={() => void health.refetch()}>

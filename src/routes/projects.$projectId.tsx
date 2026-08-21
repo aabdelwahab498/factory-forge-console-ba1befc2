@@ -3,11 +3,7 @@ import { ArrowLeft } from "lucide-react";
 import { PageHeader } from "@/components/factory/PageHeader";
 import { BackendNotice } from "@/components/factory/DataModeBadge";
 import { EmptyState, ErrorState } from "@/components/factory/States";
-import {
-  ExecutionStatusBadge,
-  QualityBadge,
-  StatusBadge,
-} from "@/components/factory/StatusBadge";
+import { ExecutionStatusBadge, QualityBadge, StatusBadge } from "@/components/factory/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -137,7 +133,9 @@ function ProjectWorkspace() {
                   <span className="min-w-40 flex-1 font-mono text-xs">{a.name}</span>
                   <span className="mono-label">{a.type.replace("_", " ")}</span>
                   <span className="text-xs text-muted-foreground">{formatBytes(a.sizeBytes)}</span>
-                  <span className="text-xs text-muted-foreground">{formatRelative(a.createdAt)}</span>
+                  <span className="text-xs text-muted-foreground">
+                    {formatRelative(a.createdAt)}
+                  </span>
                 </li>
               ))}
             </ul>

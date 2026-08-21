@@ -29,7 +29,9 @@ const number = (value: number | null) =>
   value == null ? "Not available" : value.toLocaleString("en-US");
 
 const money = (value: number | null) =>
-  value == null ? "Not available" : `$${value.toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
+  value == null
+    ? "Not available"
+    : `$${value.toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
 
 function FinOpsPage() {
   const finops = useFinOps();

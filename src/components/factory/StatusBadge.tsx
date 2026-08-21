@@ -51,6 +51,7 @@ const executionTone: Record<ExecutionStatus, BadgeTone> = {
   queued: "neutral",
   running: "active",
   validating: "info",
+  completed: "success",
   passed: "success",
   failed: "danger",
   cancelled: "neutral",
