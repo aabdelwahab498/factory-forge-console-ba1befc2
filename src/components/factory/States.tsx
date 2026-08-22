@@ -43,7 +43,7 @@ export function ErrorState({
   title?: string;
 }) {
   const apiError = error instanceof FactoryApiError ? error : null;
-  const code = apiError?.code ?? "unknown_error";
+  const code = apiError?.status === 422 ? "validation_error" : (apiError?.code ?? "unknown_error");
   const notConfigured = code === "not_configured";
 
   const HEADINGS: Record<string, string> = {
@@ -52,6 +52,7 @@ export function ErrorState({
     timeout: "Factory backend timed out",
     server_error: "Factory backend error",
     request_error: "Factory request rejected",
+    validation_error: "Factory rejected the request payload",
     invalid_response: "Unexpected Factory response",
   };
   const MESSAGES: Record<string, string> = {
@@ -63,11 +64,13 @@ export function ErrorState({
       "The Factory backend accepted the request but did not respond in time. Nothing is shown in its place.",
     server_error: `The Factory backend failed while handling this request (HTTP ${apiError?.status ?? 500}).`,
     request_error: `The Factory backend rejected this request (HTTP ${apiError?.status ?? 400}).`,
+    validation_error: `The Factory backend rejected the request payload (HTTP 422).`,
     invalid_response:
       "The Factory backend returned a response the Console could not parse. Nothing is shown in its place.",
   };
 
   const heading = title ?? HEADINGS[code] ?? "Factory request failed";
+  // 4xx/422: always show the backend's own validation message verbatim.
   const message =
     (apiError && code !== "not_configured" && code !== "unreachable" && apiError.message) ||
     MESSAGES[code] ||

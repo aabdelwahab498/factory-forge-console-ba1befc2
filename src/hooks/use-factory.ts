@@ -1,13 +1,12 @@
 import { useMutation, useQuery, useQueryClient, type UseQueryResult } from "@tanstack/react-query";
 import { useHydrated } from "./use-hydrated";
-import { getActivity, getFactoryHealth, getFactoryStats } from "@/api/factory";
+import { getFactoryHealth } from "@/api/factory";
 import { getProject, listProjects } from "@/api/projects";
 import { getExecution, listExecutions } from "@/api/executions";
 import { listArtifacts } from "@/api/artifacts";
 import { getQualityOverview, getQualityReport } from "@/api/quality";
 import { listAgents, listWorkflows } from "@/api/agents";
 import { startGeneration } from "@/api/generation";
-import { classifyRequirement, getCapabilityCatalog } from "@/api/capabilities";
 import {
   decideApproval,
   getDashboardSummary,
@@ -48,12 +47,8 @@ function useFactoryQuery<T>(
 
 export const useFactoryHealth = () => useFactoryQuery(["factory", "health"], getFactoryHealth);
 
-export const useFactoryStats = () => useFactoryQuery(["factory", "stats"], getFactoryStats);
-
 export const useDashboardSummary = () =>
   useFactoryQuery(["factory", "dashboard", "summary"], getDashboardSummary);
-
-export const useActivity = () => useFactoryQuery(["factory", "activity"], getActivity);
 
 export const useProjects = () => useFactoryQuery(["projects"], listProjects);
 
@@ -86,11 +81,6 @@ export const useAgents = () => useFactoryQuery(["agents"], listAgents);
 export const useWorkflows = () => useFactoryQuery(["workflows"], listWorkflows);
 
 export const useStartGeneration = () => useMutation({ mutationFn: startGeneration });
-
-export const useCapabilityCatalog = () =>
-  useFactoryQuery(["factory", "capabilities"], getCapabilityCatalog);
-
-export const useClassifyRequirement = () => useMutation({ mutationFn: classifyRequirement });
 
 export const useApprovals = () => useFactoryQuery(["approvals"], listApprovals);
 

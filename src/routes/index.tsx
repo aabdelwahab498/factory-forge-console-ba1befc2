@@ -5,17 +5,15 @@ import { PageHeader } from "@/components/factory/PageHeader";
 import { ExecutionTable } from "@/components/factory/ExecutionTable";
 import { HealthIndicator } from "@/components/factory/HealthIndicator";
 import { BackendNotice } from "@/components/factory/DataModeBadge";
-import { CardsSkeleton, ErrorState, TableSkeleton } from "@/components/factory/States";
+import { ErrorState, TableSkeleton } from "@/components/factory/States";
 import { Button } from "@/components/ui/button";
 import { QualityBadge } from "@/components/factory/StatusBadge";
 import {
-  useActivity,
   useExecutions,
   useFactoryHealth,
   useDashboardSummary,
   useQualityOverview,
 } from "@/hooks/use-factory";
-import { formatRelative } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/")({
@@ -42,7 +40,6 @@ function OverviewPage() {
   const summary = useDashboardSummary();
   const executions = useExecutions();
   const quality = useQualityOverview();
-  const activity = useActivity();
 
   return (
     <>
@@ -130,42 +127,7 @@ function OverviewPage() {
         )}
       </section>
 
-      <div className="grid gap-4 xl:grid-cols-3">
-        <section aria-labelledby="activity-feed" className="panel p-4 xl:col-span-1">
-          <h2 id="activity-feed" className="mono-label">
-            Execution activity
-          </h2>
-          {activity.isPending ? (
-            <div className="mt-3">
-              <CardsSkeleton count={1} />
-            </div>
-          ) : activity.isError ? (
-            <p className="mt-3 text-sm text-muted-foreground">Activity feed unavailable.</p>
-          ) : (
-            <ol className="mt-3 space-y-3">
-              {(activity.data ?? []).map((ev) => (
-                <li key={ev.id} className="flex gap-3">
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      "mt-1.5 size-1.5 shrink-0 rounded-full",
-                      ev.status === "success" && "bg-success",
-                      ev.status === "running" && "bg-primary pulse-dot",
-                      ev.status === "warning" && "bg-warning",
-                      ev.status === "error" && "bg-destructive",
-                      ev.status === "idle" && "bg-muted-foreground",
-                    )}
-                  />
-                  <div className="min-w-0">
-                    <p className="text-sm leading-snug">{ev.message}</p>
-                    <p className="mono-label mt-0.5">{formatRelative(ev.ts)}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          )}
-        </section>
-
+      <div className="grid gap-4 xl:grid-cols-2">
         <section aria-labelledby="quality-overview" className="panel p-4">
           <div className="flex items-center justify-between">
             <h2 id="quality-overview" className="mono-label">
