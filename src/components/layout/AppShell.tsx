@@ -41,8 +41,7 @@ import {
 } from "@/components/ui/command";
 import { HealthIndicator } from "@/components/factory/HealthIndicator";
 import { DataModeBadge } from "@/components/factory/DataModeBadge";
-import { useActivity, useFactoryHealth } from "@/hooks/use-factory";
-import { formatRelative } from "@/lib/format";
+import { useFactoryHealth } from "@/hooks/use-factory";
 
 type NavItem = { to: string; label: string; icon: typeof Gauge };
 
@@ -193,7 +192,6 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Search className="size-4" />
           </Button>
 
-          <ActivityMenu />
 
           <div className="hidden items-center gap-2 rounded-md border border-border px-2.5 py-1.5 md:flex">
             <HealthIndicator
@@ -259,35 +257,6 @@ function CommandNavItem({ to, label, onDone }: { to: string; label: string; onDo
         {label}
       </Link>
     </CommandItem>
-  );
-}
-
-function ActivityMenu() {
-  const activity = useActivity();
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label="Recent Factory activity">
-          <Bell className="size-4" />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-80">
-        <DropdownMenuLabel className="flex items-center justify-between">
-          Activity
-          <DataModeBadge />
-        </DropdownMenuLabel>
-        <DropdownMenuSeparator />
-        {activity.isError && (
-          <div className="px-2 py-3 text-xs text-muted-foreground">Activity unavailable.</div>
-        )}
-        {(activity.data ?? []).slice(0, 6).map((ev) => (
-          <DropdownMenuItem key={ev.id} className="flex-col items-start gap-0.5">
-            <span className="text-xs">{ev.message}</span>
-            <span className="mono-label">{formatRelative(ev.ts)}</span>
-          </DropdownMenuItem>
-        ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
   );
 }
 
