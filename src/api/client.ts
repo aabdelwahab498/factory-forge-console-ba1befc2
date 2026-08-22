@@ -69,7 +69,21 @@ export async function factoryFetch<T>(path: string, init?: RequestInit): Promise
     try {
       const body = (await res.clone().json()) as Record<string, unknown>;
       const value = body["detail"] ?? body["message"] ?? body["error"];
-      if (typeof value === "string") detail = value;
+      if (typeof value === "string") {
+        detail = value;
+      } else if (Array.isArray(value)) {
+        // FastAPI 422: [{ loc: [...], msg, type }]
+        detail = value
+          .map((item) => {
+            const entry = item as Record<string, unknown>;
+            const loc = Array.isArray(entry["loc"])
+              ? (entry["loc"] as unknown[]).filter((p) => p !== "body").join(".")
+              : "";
+            const msg = typeof entry["msg"] === "string" ? entry["msg"] : JSON.stringify(item);
+            return loc ? `${loc}: ${msg}` : msg;
+          })
+          .join(" · ");
+      }
     } catch {
       detail = "";
     }
