@@ -1,24 +1,18 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ArrowRight, ChevronDown, RotateCcw, Sparkles } from "lucide-react";
+import { ArrowRight, ChevronDown, FileCode2, RotateCcw, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { BackendNotice } from "@/components/factory/DataModeBadge";
 import { ErrorState } from "@/components/factory/States";
 import { StatusBadge } from "@/components/factory/StatusBadge";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { useCapabilityCatalog, useStartGeneration } from "@/hooks/use-factory";
-import { generationRequestSchema } from "@/api/generation";
+import { useStartGeneration } from "@/hooks/use-factory";
+import { deriveProjectName, generationRequestSchema } from "@/api/generation";
 import { cn } from "@/lib/utils";
-import type { GenerationResult } from "@/types/factory";
+import type { ProjectDeliveryResult } from "@/types/factory";
 
 export const Route = createFileRoute("/generation")({
   head: () => ({
@@ -62,33 +56,22 @@ const EXAMPLES: { label: string; text: string }[] = [
   },
 ];
 
-const AUTO = "__auto__";
-
 function GenerationPage() {
   const navigate = useNavigate();
   const mutation = useStartGeneration();
-  const catalogQuery = useCapabilityCatalog();
 
-  const [requirement, setRequirement] = useState("");
+  const [prompt, setPrompt] = useState("");
+  const [projectName, setProjectName] = useState("");
+  const [outputDir, setOutputDir] = useState("");
   const [advanced, setAdvanced] = useState(false);
-  const [projectTypeId, setProjectTypeId] = useState<string>(AUTO);
-  const [selections, setSelections] = useState<Record<string, string>>({});
-  const [qualityLevel, setQualityLevel] = useState<string>("");
   const [error, setError] = useState<string | null>(null);
-  const [result, setResult] = useState<GenerationResult | null>(null);
-
-  const catalog = catalogQuery.data;
-  const projectType = useMemo(
-    () => catalog?.projectTypes?.find((p) => p.id === projectTypeId) ?? null,
-    [catalog, projectTypeId],
-  );
+  const [result, setResult] = useState<ProjectDeliveryResult | null>(null);
 
   const submit = () => {
     const parsed = generationRequestSchema.safeParse({
-      requirement,
-      ...(advanced && projectTypeId !== AUTO ? { projectType: projectTypeId } : {}),
-      selections: advanced ? selections : {},
-      ...(advanced && qualityLevel ? { qualityLevel } : {}),
+      prompt,
+      ...(projectName.trim() ? { projectName: projectName.trim() } : {}),
+      ...(advanced && outputDir.trim() ? { outputDir: outputDir.trim() } : {}),
     });
     if (!parsed.success) {
       setError(parsed.error.issues[0]?.message ?? "Describe what you want the Factory to build.");
@@ -100,7 +83,7 @@ function GenerationPage() {
         setResult(res);
         toast.success("The Factory accepted your request");
       },
-      onError: () => toast.error("The Factory could not start this project"),
+      onError: () => toast.error("The Factory rejected this generation request"),
     });
   };
 
@@ -111,7 +94,7 @@ function GenerationPage() {
 
   if (result) {
     return (
-      <FactoryPlanView
+      <DeliveryResultView
         result={result}
         onRestart={reset}
         onViewExecution={(id) =>
@@ -134,8 +117,9 @@ function GenerationPage() {
               What do you want to build?
             </h1>
             <p className="mt-1.5 text-sm text-muted-foreground">
-              Describe your software in plain language. The Factory understands the request, plans
-              the architecture, selects the technologies and builds the project.
+              Describe your software in plain language. Factory capabilities are determined by the
+              backend from the project prompt — it classifies the project, selects the stack,
+              chooses the factories and runs the pipeline.
             </p>
           </div>
 
@@ -145,8 +129,8 @@ function GenerationPage() {
             </Label>
             <Textarea
               id="requirement"
-              value={requirement}
-              onChange={(e) => setRequirement(e.target.value)}
+              value={prompt}
+              onChange={(e) => setPrompt(e.target.value)}
               placeholder="Describe the software you want the Factory to build…"
               className="min-h-40 resize-y bg-background text-sm leading-relaxed"
             />
@@ -157,13 +141,27 @@ function GenerationPage() {
             )}
           </div>
 
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="project-name" className="text-xs text-muted-foreground">
+                Project name (optional)
+              </Label>
+              <Input
+                id="project-name"
+                value={projectName}
+                onChange={(e) => setProjectName(e.target.value)}
+                placeholder={prompt.trim() ? deriveProjectName(prompt) : "factory-project"}
+              />
+            </div>
+          </div>
+
           <div className="flex flex-wrap items-center gap-2">
             <span className="mono-label">Examples</span>
             {EXAMPLES.map((ex) => (
               <button
                 key={ex.label}
                 type="button"
-                onClick={() => setRequirement(ex.text)}
+                onClick={() => setPrompt(ex.text)}
                 className="rounded-md border border-border bg-surface px-2.5 py-1 text-xs text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
               >
                 {ex.label}
@@ -174,7 +172,7 @@ function GenerationPage() {
           <div className="flex flex-wrap items-center gap-3">
             <Button size="lg" onClick={submit} disabled={mutation.isPending}>
               <Sparkles className="size-4" aria-hidden="true" />
-              {mutation.isPending ? "Factory is understanding your request…" : "Build project"}
+              {mutation.isPending ? "Factory is building your project…" : "Build project"}
             </Button>
             <button
               type="button"
@@ -186,127 +184,69 @@ function GenerationPage() {
                 className={cn("size-3.5 transition-transform", advanced && "rotate-180")}
                 aria-hidden="true"
               />
-              Advanced configuration
+              Advanced
             </button>
           </div>
 
           {advanced && (
             <div className="rounded-md border border-border bg-surface p-4">
               <p className="text-xs text-muted-foreground">
-                Optional. Leave everything on auto and the Factory decides the project type and
-                technologies itself.
+                The backend contract accepts only a prompt, a project name and an optional output
+                directory. Project type, technology and architecture are decided by the Factory
+                from the prompt itself.
               </p>
-              <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                <div className="flex flex-col gap-1.5">
-                  <Label htmlFor="project-type" className="text-xs text-muted-foreground">
-                    Project type
-                  </Label>
-                  <Select
-                    value={projectTypeId}
-                    onValueChange={(v) => {
-                      setProjectTypeId(v);
-                      setSelections({});
-                    }}
-                  >
-                    <SelectTrigger id="project-type">
-                      <SelectValue placeholder="Factory decides" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value={AUTO}>Factory decides</SelectItem>
-                      {(catalog?.projectTypes ?? []).map((t) => (
-                        <SelectItem key={t.id} value={t.id}>
-                          {t.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                {(projectType?.slots ?? []).map((slot) => (
-                  <div key={slot.id} className="flex flex-col gap-1.5">
-                    <Label htmlFor={`slot-${slot.id}`} className="text-xs text-muted-foreground">
-                      {slot.label}
-                    </Label>
-                    <Select
-                      value={selections[slot.id] ?? ""}
-                      onValueChange={(v) => setSelections((s) => ({ ...s, [slot.id]: v }))}
-                    >
-                      <SelectTrigger id={`slot-${slot.id}`}>
-                        <SelectValue placeholder="Factory decides" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {slot.optionIds.map((id) => (
-                          <SelectItem key={id} value={id}>
-                            {catalog?.technologies?.find((t) => t.id === id)?.name ?? id}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                ))}
-
-                <div className="flex flex-col gap-1.5">
-                  <Label htmlFor="quality" className="text-xs text-muted-foreground">
-                    Quality level
-                  </Label>
-                  <Select value={qualityLevel} onValueChange={setQualityLevel}>
-                    <SelectTrigger id="quality">
-                      <SelectValue placeholder="Factory default" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {(catalog?.qualityLevels ?? []).map((q) => (
-                        <SelectItem key={q} value={q}>
-                          {q}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
+              <div className="mt-3 flex flex-col gap-1.5">
+                <Label htmlFor="output-dir" className="text-xs text-muted-foreground">
+                  Output directory (optional)
+                </Label>
+                <Input
+                  id="output-dir"
+                  value={outputDir}
+                  onChange={(e) => setOutputDir(e.target.value)}
+                  placeholder="Backend default"
+                  className="font-mono text-xs"
+                />
               </div>
             </div>
           )}
         </div>
       </section>
 
-      <BackendNotice context="the optional advanced configuration catalog" />
+      <BackendNotice context="generation" />
 
       {mutation.isError && (
-        <div className="flex flex-col gap-3">
-          <ErrorState
-            error={mutation.error}
-            title="Factory generation failed"
-            onRetry={() => submit()}
-          />
-        </div>
+        <ErrorState
+          error={mutation.error}
+          title="Factory rejected this generation request"
+          onRetry={() => submit()}
+        />
       )}
     </>
   );
 }
 
-function FactoryPlanView({
+function DeliveryResultView({
   result,
   onRestart,
   onViewExecution,
   onOpenProject,
 }: {
-  result: GenerationResult;
+  result: ProjectDeliveryResult;
   onRestart: () => void;
   onViewExecution: (id: string) => void;
   onOpenProject: (id: string) => void;
 }) {
-  const { plan } = result;
-  const rows: { label: string; value: string }[] = [
-    ["Project", plan.projectName],
-    ["Understanding", plan.understanding],
-    ["Project type", plan.projectType],
-    ["Architecture", plan.architecture],
-    ["Frontend", plan.frontend],
-    ["Backend", plan.backend],
-    ["Database", plan.database],
-    ["API contract", plan.apiContract],
-    ["AI", plan.ai],
-    ["Status", result.status],
-  ]
+  const rows: { label: string; value: string }[] = (
+    [
+      ["Project name", result.projectName],
+      ["Project ID", result.projectId],
+      ["Request ID", result.requestId],
+      ["Status", result.status],
+      ["Output directory", result.outputDirectory],
+      ["Packaging", result.packagingStatus],
+      ["Files written", result.writtenFiles.length ? String(result.writtenFiles.length) : null],
+    ] as [string, string | null][]
+  )
     .filter((entry): entry is [string, string] => Boolean(entry[1]))
     .map(([label, value]) => ({ label, value }));
 
@@ -314,13 +254,13 @@ function FactoryPlanView({
     <>
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="mono-label">Factory plan</p>
+          <p className="mono-label">Factory delivery result</p>
           <h1 className="mt-1 text-xl font-semibold tracking-tight">
-            {plan.projectName ?? "Your project"}
+            {result.projectName ?? "Generated project"}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Produced by the Factory from your requirement. Everything shown here was decided by the
-            Factory, not by this Console.
+            Returned by the Factory backend. Everything shown here came from the real generation
+            response.
           </p>
         </div>
         <Button variant="outline" size="sm" onClick={onRestart}>
@@ -335,31 +275,39 @@ function FactoryPlanView({
             {rows.map((row) => (
               <div key={row.label} className="rounded-md border border-border bg-surface p-2.5">
                 <dt className="mono-label">{row.label}</dt>
-                <dd className="mt-1 text-sm text-foreground">{row.value}</dd>
+                <dd className="mt-1 break-all text-sm text-foreground">{row.value}</dd>
               </div>
             ))}
           </dl>
         ) : (
           <p className="text-sm text-muted-foreground">
-            The Factory accepted the request but returned no plan details.
+            The Factory accepted the request but returned no delivery details.
           </p>
         )}
 
-        {plan.factories.length > 0 && (
+        {result.errors.length > 0 && (
+          <ul className="mt-3 space-y-1">
+            {result.errors.map((e) => (
+              <li key={e} className="text-sm text-destructive">
+                {e}
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {result.artifacts.length > 0 && (
           <div className="mt-3 flex flex-wrap items-center gap-1.5">
-            <span className="mono-label">Factories</span>
-            {plan.factories.map((f) => (
-              <StatusBadge key={f} tone="neutral" label={f} dot={false} />
+            <span className="mono-label">Artifacts</span>
+            {result.artifacts.slice(0, 12).map((a) => (
+              <StatusBadge key={a} tone="neutral" label={a} dot={false} />
             ))}
           </div>
         )}
 
-        {plan.rationale && <p className="mt-3 text-sm text-muted-foreground">{plan.rationale}</p>}
-
         <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-border pt-4">
           {result.executionId && (
             <Button onClick={() => onViewExecution(result.executionId as string)}>
-              View generation
+              View execution
               <ArrowRight className="size-4" aria-hidden="true" />
             </Button>
           )}
@@ -370,6 +318,22 @@ function FactoryPlanView({
           )}
         </div>
       </section>
+
+      {result.writtenFiles.length > 0 && (
+        <section className="panel p-4">
+          <h2 className="mono-label flex items-center gap-1.5">
+            <FileCode2 className="size-3.5" aria-hidden="true" />
+            Written files
+          </h2>
+          <ul className="mt-3 max-h-96 space-y-1 overflow-y-auto font-mono text-xs text-muted-foreground">
+            {result.writtenFiles.map((f) => (
+              <li key={f} className="break-all">
+                {f}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </>
   );
 }
