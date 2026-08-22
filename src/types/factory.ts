@@ -349,3 +349,25 @@ export interface ExecutionSummary {
   qualityScore: number | null;
   architecture: string | null;
 }
+
+/* ------------------------------------------------------------------ *
+ * Real generation contract — ProjectDeliveryResult.to_dict() returned
+ * by POST /api/v1/projects/generate. Plain JSON, normalized once in
+ * src/api/generation.ts into this DTO.
+ * ------------------------------------------------------------------ */
+
+export interface ProjectDeliveryResult {
+  requestId: string | null;
+  projectId: string | null;
+  projectName: string | null;
+  status: string | null;
+  outputDirectory: string | null;
+  writtenFiles: string[];
+  artifacts: string[];
+  specification: Record<string, unknown> | null;
+  validationResults: Record<string, unknown> | null;
+  securityResults: Record<string, unknown> | null;
+  packagingStatus: string | null;
+  errors: string[];
+  executionId: string | null;
+}
