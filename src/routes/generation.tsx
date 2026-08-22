@@ -192,8 +192,8 @@ function GenerationPage() {
             <div className="rounded-md border border-border bg-surface p-4">
               <p className="text-xs text-muted-foreground">
                 The backend contract accepts only a prompt, a project name and an optional output
-                directory. Project type, technology and architecture are decided by the Factory
-                from the prompt itself.
+                directory. Project type, technology and architecture are decided by the Factory from
+                the prompt itself.
               </p>
               <div className="mt-3 flex flex-col gap-1.5">
                 <Label htmlFor="output-dir" className="text-xs text-muted-foreground">

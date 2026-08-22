@@ -43,8 +43,7 @@ export function ErrorState({
   title?: string;
 }) {
   const apiError = error instanceof FactoryApiError ? error : null;
-  const code =
-    apiError?.status === 422 ? "validation_error" : (apiError?.code ?? "unknown_error");
+  const code = apiError?.status === 422 ? "validation_error" : (apiError?.code ?? "unknown_error");
   const notConfigured = code === "not_configured";
 
   const HEADINGS: Record<string, string> = {
