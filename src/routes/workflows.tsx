@@ -21,6 +21,8 @@ export const Route = createFileRoute("/workflows")({
         property: "og:description",
         content: "Every workflow definition the Universal AI Software Factory can execute.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: WorkflowsPage,

@@ -30,6 +30,8 @@ export const Route = createFileRoute("/settings")({
         property: "og:description",
         content: "Configure how the Console connects to and displays the Factory.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: SettingsPage,

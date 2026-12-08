@@ -38,6 +38,8 @@ export const Route = createFileRoute("/artifacts")({
         property: "og:description",
         content: "Every artifact the Universal AI Software Factory has delivered.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: ArtifactsPage,

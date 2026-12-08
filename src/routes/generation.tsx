@@ -28,6 +28,8 @@ export const Route = createFileRoute("/generation")({
         property: "og:description",
         content: "One natural-language requirement in, a validated generated project out.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: GenerationPage,

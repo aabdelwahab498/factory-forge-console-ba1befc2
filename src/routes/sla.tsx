@@ -21,6 +21,8 @@ export const Route = createFileRoute("/sla")({
         property: "og:description",
         content: "Factory service level objectives and their measured attainment.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: SlaPage,

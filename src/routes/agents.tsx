@@ -21,6 +21,8 @@ export const Route = createFileRoute("/agents")({
         property: "og:description",
         content: "See what every Factory agent is doing right now.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: AgentsPage,

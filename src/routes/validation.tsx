@@ -20,6 +20,8 @@ export const Route = createFileRoute("/validation")({
         property: "og:description",
         content: "Individual Factory validation checks with evidence and timestamps.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: ValidationPage,

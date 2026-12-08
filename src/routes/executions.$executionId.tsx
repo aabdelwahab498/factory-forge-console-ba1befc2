@@ -27,6 +27,8 @@ export const Route = createFileRoute("/executions/$executionId")({
         property: "og:description",
         content: "Inspect a Factory execution end to end: pipeline, logs, artifacts and quality.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: ExecutionDetailPage,

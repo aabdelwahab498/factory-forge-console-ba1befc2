@@ -23,6 +23,8 @@ export const Route = createFileRoute("/approvals")({
         property: "og:description",
         content: "Review and decide the governance gates the Factory raised during generation.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: ApprovalsPage,

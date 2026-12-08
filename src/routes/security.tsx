@@ -21,6 +21,8 @@ export const Route = createFileRoute("/security")({
         property: "og:description",
         content: "Audit trail of the Factory's security engine — never fabricated in the Console.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: SecurityPage,

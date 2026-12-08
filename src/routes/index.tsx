@@ -1,7 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Activity, Boxes, CheckCircle2, FolderGit2, ShieldCheck } from "lucide-react";
+import { Activity, Boxes, CheckCircle2, FolderGit2, ShieldCheck, Sparkles } from "lucide-react";
 import { MetricCard } from "@/components/factory/MetricCard";
-import { PageHeader } from "@/components/factory/PageHeader";
 import { ExecutionTable } from "@/components/factory/ExecutionTable";
 import { HealthIndicator } from "@/components/factory/HealthIndicator";
 import { BackendNotice } from "@/components/factory/DataModeBadge";
@@ -30,6 +29,8 @@ export const Route = createFileRoute("/")({
         property: "og:description",
         content: "Monitor Factory health, executions and quality gates from one control plane.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: OverviewPage,
@@ -43,69 +44,95 @@ function OverviewPage() {
 
   return (
     <>
-      <PageHeader
-        title="Factory Overview"
-        description="Health, throughput and quality of the Universal AI Software Factory."
-        actions={
+      <section className="flex flex-col gap-5 border-b border-border pb-5 sm:flex-row sm:items-end sm:justify-between">
+        <div className="min-w-0">
+          <div className="mono-label flex items-center gap-2">
+            <span className="size-1.5 rounded-full bg-primary" aria-hidden="true" />
+            Factory control plane <span className="text-border-strong">/</span> Overview
+          </div>
+          <h1 className="mt-2 text-2xl font-semibold">Factory Overview</h1>
+          <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
+            Health, throughput and quality of the Universal AI Software Factory.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex min-h-9 items-center rounded-md border border-border px-3">
+            <HealthIndicator
+              status={health.data?.status ?? "unknown"}
+              text={
+                health.isPending
+                  ? "Checking Factory"
+                  : health.isError
+                    ? "Factory unreachable"
+                    : `Factory ${health.data?.status ?? "unknown"}`
+              }
+            />
+          </div>
           <Button asChild size="sm">
-            <Link to="/generation">New generation</Link>
+            <Link to="/generation">
+              <Sparkles className="size-4" aria-hidden="true" />
+              Generate project
+            </Link>
           </Button>
-        }
-      />
+        </div>
+      </section>
       <BackendNotice context="this overview" />
 
       {summary.isError ? (
         <ErrorState error={summary.error} onRetry={() => void summary.refetch()} />
       ) : (
-        <section
-          aria-label="Factory key metrics"
-          className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5"
-        >
-          <MetricCard
-            label="Factory status"
-            loading={summary.isPending && health.isPending}
-            value={
-              health.isError ? (
-                <span className="text-destructive text-lg">Unreachable</span>
-              ) : (
-                <span className="capitalize">
-                  {summary.data?.systemStatus ?? health.data?.status ?? "unknown"}
-                </span>
-              )
-            }
-            hint={health.data?.environment ? `Environment · ${health.data.environment}` : undefined}
-            icon={<ShieldCheck className="size-4" />}
-          />
-          <MetricCard
-            label="Projects"
-            loading={summary.isPending}
-            value={summary.data?.totalProjects ?? "Not available"}
-            icon={<FolderGit2 className="size-4" />}
-          />
-          <MetricCard
-            label="Agent roles"
-            loading={summary.isPending}
-            value={summary.data?.agentRoles ?? "Not available"}
-            emphasis="primary"
-            icon={<Activity className="size-4" />}
-          />
-          <MetricCard
-            label="Pending approvals"
-            loading={summary.isPending}
-            value={summary.data?.pendingApprovals ?? "Not available"}
-            icon={<CheckCircle2 className="size-4" />}
-          />
-          <MetricCard
-            label="Average quality"
-            loading={summary.isPending}
-            value={
-              summary.data?.averageQuality != null
-                ? `${summary.data.averageQuality}%`
-                : "Not available"
-            }
-            hint="Reported by the Factory"
-            icon={<Boxes className="size-4" />}
-          />
+        <section aria-label="Factory key metrics" className="flex flex-col gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="mono-label">System snapshot</h2>
+            <span className="text-xs text-muted-foreground">Reported by the Factory backend</span>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+            <MetricCard
+              label="Factory status"
+              loading={summary.isPending && health.isPending}
+              value={
+                health.isError ? (
+                  <span className="text-destructive text-lg">Unreachable</span>
+                ) : (
+                  <span className="capitalize">
+                    {summary.data?.systemStatus ?? health.data?.status ?? "unknown"}
+                  </span>
+                )
+              }
+              hint={health.data?.environment ? `Environment · ${health.data.environment}` : undefined}
+              icon={<ShieldCheck className="size-4" />}
+            />
+            <MetricCard
+              label="Projects"
+              loading={summary.isPending}
+              value={summary.data?.totalProjects ?? "Not available"}
+              icon={<FolderGit2 className="size-4" />}
+            />
+            <MetricCard
+              label="Agent roles"
+              loading={summary.isPending}
+              value={summary.data?.agentRoles ?? "Not available"}
+              emphasis="primary"
+              icon={<Activity className="size-4" />}
+            />
+            <MetricCard
+              label="Pending approvals"
+              loading={summary.isPending}
+              value={summary.data?.pendingApprovals ?? "Not available"}
+              icon={<CheckCircle2 className="size-4" />}
+            />
+            <MetricCard
+              label="Average quality"
+              loading={summary.isPending}
+              value={
+                summary.data?.averageQuality != null
+                  ? `${summary.data.averageQuality}%`
+                  : "Not available"
+              }
+              hint="Reported by the Factory"
+              icon={<Boxes className="size-4" />}
+            />
+          </div>
         </section>
       )}
 

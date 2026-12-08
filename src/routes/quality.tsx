@@ -21,6 +21,8 @@ export const Route = createFileRoute("/quality")({
         property: "og:description",
         content: "Every Factory quality gate category with per-check evidence and timestamps.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: QualityPage,

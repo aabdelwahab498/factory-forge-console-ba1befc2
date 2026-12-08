@@ -32,6 +32,8 @@ export const Route = createFileRoute("/projects/")({
         property: "og:description",
         content: "Every Factory project with technology, last execution and quality gate state.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: ProjectsPage,

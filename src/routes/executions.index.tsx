@@ -31,6 +31,8 @@ export const Route = createFileRoute("/executions/")({
         property: "og:description",
         content: "Inspect every Factory workflow run and drill into pipeline, logs and artifacts.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: ExecutionsPage,

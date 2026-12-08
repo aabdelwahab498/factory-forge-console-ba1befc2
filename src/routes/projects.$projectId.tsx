@@ -24,6 +24,8 @@ export const Route = createFileRoute("/projects/$projectId")({
         property: "og:description",
         content: "Everything the Factory produced and validated for a generated project.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: ProjectWorkspace,

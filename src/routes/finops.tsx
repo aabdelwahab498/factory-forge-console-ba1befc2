@@ -20,6 +20,8 @@ export const Route = createFileRoute("/finops")({
         property: "og:description",
         content: "Real LLM token usage and cost figures returned by the Factory backend.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: FinOpsPage,
