@@ -46,7 +46,7 @@ function WorkflowsPage() {
       ) : (
         <ul className="grid gap-3 lg:grid-cols-2">
           {(workflows.data ?? []).map((w) => (
-            <li key={w.id} className="panel p-4">
+            <li key={w.id} className="panel lift-card p-5">
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <h2 className="text-sm font-semibold">

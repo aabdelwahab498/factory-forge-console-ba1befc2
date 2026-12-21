@@ -7,6 +7,7 @@ import { BackendNotice } from "@/components/factory/DataModeBadge";
 import { ErrorState, TableSkeleton } from "@/components/factory/States";
 import { Button } from "@/components/ui/button";
 import { QualityBadge } from "@/components/factory/StatusBadge";
+import { FactoryFloor } from "@/components/factory/FactoryFloor";
 import {
   useExecutions,
   useFactoryHealth,
@@ -44,13 +45,15 @@ function OverviewPage() {
 
   return (
     <>
-      <section className="flex flex-col gap-5 border-b border-border pb-5 sm:flex-row sm:items-end sm:justify-between">
+      <section className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
           <div className="mono-label flex items-center gap-2">
             <span className="size-1.5 rounded-full bg-primary" aria-hidden="true" />
             Factory control plane <span className="text-border-strong">/</span> Overview
           </div>
-          <h1 className="mt-2 text-2xl font-semibold">Factory Overview</h1>
+          <h1 className="mt-3 font-display text-3xl font-medium tracking-tight sm:text-4xl">
+            Factory Overview<span className="text-primary">.</span>
+          </h1>
           <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
             Health, throughput and quality of the Universal AI Software Factory.
           </p>
@@ -76,6 +79,7 @@ function OverviewPage() {
           </Button>
         </div>
       </section>
+      <FactoryFloor />
       <BackendNotice context="this overview" />
 
       {summary.isError ? (
@@ -99,7 +103,9 @@ function OverviewPage() {
                   </span>
                 )
               }
-              hint={health.data?.environment ? `Environment · ${health.data.environment}` : undefined}
+              hint={
+                health.data?.environment ? `Environment · ${health.data.environment}` : undefined
+              }
               icon={<ShieldCheck className="size-4" />}
             />
             <MetricCard

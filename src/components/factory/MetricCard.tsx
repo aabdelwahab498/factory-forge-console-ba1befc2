@@ -20,24 +20,28 @@ export function MetricCard({
   className?: string;
 }) {
   return (
-    <div className={cn("panel p-4 transition-colors hover:border-border-strong", className)}>
+    <div className={cn("panel lift-card metric-orbit p-5 sm:p-6", className)}>
       <div className="flex items-start justify-between gap-3">
         <span className="mono-label">{label}</span>
-        {icon && <span className="text-muted-foreground">{icon}</span>}
+        {icon && (
+          <span className="factory-orb grid size-8 shrink-0 place-items-center rounded-lg text-primary">
+            {icon}
+          </span>
+        )}
       </div>
       {loading ? (
         <Skeleton className="mt-3 h-7 w-24" />
       ) : (
         <div
           className={cn(
-            "mt-2 text-2xl leading-tight font-semibold tracking-tight",
+            "mt-4 break-words font-display text-3xl leading-tight font-medium tracking-tight",
             emphasis === "primary" && "text-primary",
           )}
         >
           {value}
         </div>
       )}
-      {hint && <div className="mt-1.5 text-xs text-muted-foreground">{hint}</div>}
+      {hint && <div className="mt-3 text-xs text-muted-foreground">{hint}</div>}
     </div>
   );
 }

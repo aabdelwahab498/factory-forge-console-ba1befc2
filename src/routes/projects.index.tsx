@@ -196,9 +196,9 @@ function ProjectsPage() {
 
 function ProjectCard({ project }: { project: Project }) {
   return (
-    <article className="panel flex h-full flex-col p-4 transition-colors hover:border-border-strong">
+    <article className="panel lift-card metric-orbit flex h-full flex-col p-5">
       <div className="flex items-start justify-between gap-2">
-        <h3 className="text-sm font-semibold">{project.name}</h3>
+        <h3 className="min-w-0 break-words text-lg font-medium">{project.name}</h3>
         <StatusBadge tone={statusTone[project.status]} label={project.status} />
       </div>
       <p className="mono-label mt-1">

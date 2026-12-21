@@ -18,11 +18,11 @@ export function EmptyState({
 }) {
   return (
     <div className="panel flex flex-col items-center justify-center gap-3 px-6 py-14 text-center">
-      <div className="rounded-md border border-border bg-muted p-2.5 text-muted-foreground">
-        {icon ?? <Inbox className="size-5" aria-hidden="true" />}
+      <div className="factory-orb mb-2 grid size-20 place-items-center rounded-3xl text-primary">
+        {icon ?? <Inbox className="size-9" aria-hidden="true" />}
       </div>
       <div>
-        <h3 className="text-sm font-semibold">{title}</h3>
+        <h3 className="text-xl font-medium">{title}</h3>
         {description && (
           <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">{description}</p>
         )}
@@ -79,9 +79,9 @@ export function ErrorState({
   return (
     <div
       role="alert"
-      className="panel flex flex-col items-center justify-center gap-3 px-6 py-12 text-center"
+      className="panel grid gap-4 border-destructive/20 px-5 py-7 text-center sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center sm:text-left"
     >
-      <div className="rounded-md border border-destructive/30 bg-destructive/10 p-2.5 text-destructive">
+      <div className="mx-auto grid size-12 place-items-center rounded-xl border border-destructive/30 bg-destructive/10 text-destructive">
         {notConfigured ? (
           <PlugZap className="size-5" aria-hidden="true" />
         ) : (
@@ -89,8 +89,8 @@ export function ErrorState({
         )}
       </div>
       <div>
-        <h3 className="text-sm font-semibold">{heading}</h3>
-        <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">{message}</p>
+        <h3 className="text-base font-medium">{heading}</h3>
+        <p className="mt-1 max-w-xl text-xs leading-relaxed text-muted-foreground">{message}</p>
       </div>
       {onRetry && (
         <Button variant="outline" size="sm" onClick={onRetry}>

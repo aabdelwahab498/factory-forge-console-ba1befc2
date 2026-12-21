@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { PageHeader } from "@/components/factory/PageHeader";
 import { BackendNotice } from "@/components/factory/DataModeBadge";
 import { MetricCard } from "@/components/factory/MetricCard";
+import { TelemetryBars } from "@/components/factory/TelemetryBars";
 import { EmptyState, ErrorState } from "@/components/factory/States";
 import { StatusBadge } from "@/components/factory/StatusBadge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -64,6 +65,22 @@ function SlaPage() {
               }
             />
           </section>
+
+          <TelemetryBars
+            title="Uptime: measured vs committed"
+            rows={[
+              {
+                label: "Measured uptime",
+                value: sla.data.uptimeActualPct,
+                display: pct(sla.data.uptimeActualPct),
+              },
+              {
+                label: "Target uptime",
+                value: sla.data.uptimeTargetPct,
+                display: pct(sla.data.uptimeTargetPct),
+              },
+            ]}
+          />
 
           <section className="panel grid gap-4 p-4 sm:grid-cols-2">
             <div>

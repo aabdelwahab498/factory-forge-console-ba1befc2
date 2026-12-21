@@ -14,7 +14,7 @@ export function ExecutionTable({
     <>
       {/* Desktop / laptop: dense table */}
       <div className="panel hidden overflow-x-auto md:block">
-        <table className="w-full border-collapse text-sm" data-density="compact">
+        <table className="factory-table w-full border-collapse text-sm" data-density="compact">
           <caption className="sr-only">Factory executions</caption>
           <thead>
             <tr className="border-b border-border text-left">

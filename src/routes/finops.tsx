@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { PageHeader } from "@/components/factory/PageHeader";
 import { BackendNotice } from "@/components/factory/DataModeBadge";
 import { MetricCard } from "@/components/factory/MetricCard";
+import { TelemetryBars } from "@/components/factory/TelemetryBars";
 import { EmptyState, ErrorState } from "@/components/factory/States";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useFinOps } from "@/hooks/use-factory";
@@ -58,6 +59,17 @@ function FinOpsPage() {
             <MetricCard label="Cost" value={money(finops.data.costUsd)} emphasis="primary" />
             <MetricCard label="Budget" value={money(finops.data.budgetUsd)} />
           </section>
+
+          {finops.data.byModel.length > 0 && (
+            <TelemetryBars
+              title="Model cost distribution"
+              rows={finops.data.byModel.map((model) => ({
+                label: model.model,
+                value: model.costUsd,
+                display: money(model.costUsd),
+              }))}
+            />
+          )}
 
           <section className="panel">
             <div className="flex items-center justify-between border-b border-border px-4 py-2.5">

@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { BackendNotice } from "@/components/factory/DataModeBadge";
 import { ErrorState } from "@/components/factory/States";
 import { StatusBadge } from "@/components/factory/StatusBadge";
+import { FactoryFloor } from "@/components/factory/FactoryFloor";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -111,11 +112,18 @@ function GenerationPage() {
 
   return (
     <>
-      <section className="panel px-4 py-8 sm:px-8 sm:py-12">
-        <div className="mx-auto flex w-full max-w-3xl flex-col gap-5">
+      <section className="generation-stage factory-floor relative rounded-2xl border border-primary/30 px-5 py-8 sm:px-10 sm:py-14">
+        <div
+          className="blueprint pointer-events-none absolute inset-0 opacity-50"
+          aria-hidden="true"
+        />
+        <div className="relative mx-auto flex w-full max-w-3xl flex-col gap-6">
           <div>
-            <p className="mono-label">Universal AI Software Factory</p>
-            <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">
+            <p className="mono-label flex items-center gap-2 text-primary">
+              <Sparkles className="size-3.5" aria-hidden="true" />
+              Universal AI Software Factory · Production intake
+            </p>
+            <h1 className="mt-4 max-w-xl font-display text-4xl font-medium leading-[1.12] tracking-tight sm:text-5xl">
               What do you want to build?
             </h1>
             <p className="mt-1.5 text-sm text-muted-foreground">
@@ -134,7 +142,7 @@ function GenerationPage() {
               value={prompt}
               onChange={(e) => setPrompt(e.target.value)}
               placeholder="Describe the software you want the Factory to build…"
-              className="min-h-40 resize-y bg-background text-sm leading-relaxed"
+              className="min-h-48 resize-y rounded-xl border-primary/30 bg-background/85 p-5 text-base leading-relaxed focus-visible:border-primary"
             />
             {error && (
               <p role="alert" className="mt-2 text-xs text-destructive">
@@ -172,7 +180,12 @@ function GenerationPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <Button size="lg" onClick={submit} disabled={mutation.isPending}>
+            <Button
+              size="lg"
+              className="h-12 rounded-xl"
+              onClick={submit}
+              disabled={mutation.isPending}
+            >
               <Sparkles className="size-4" aria-hidden="true" />
               {mutation.isPending ? "Factory is building your project…" : "Build project"}
             </Button>
@@ -213,6 +226,8 @@ function GenerationPage() {
           )}
         </div>
       </section>
+
+      <FactoryFloor compact busy={mutation.isPending} />
 
       <BackendNotice context="generation" />
 

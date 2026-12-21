@@ -123,7 +123,7 @@ function ArtifactsPage() {
       ) : (
         <>
           <div className="panel hidden overflow-x-auto md:block">
-            <table className="w-full border-collapse text-sm" data-density="compact">
+            <table className="factory-table w-full border-collapse text-sm" data-density="compact">
               <caption className="sr-only">Factory artifacts</caption>
               <thead>
                 <tr className="border-b border-border text-left">

@@ -3,6 +3,7 @@ import { PageHeader } from "@/components/factory/PageHeader";
 import { BackendNotice } from "@/components/factory/DataModeBadge";
 import { QualityGate } from "@/components/factory/QualityGate";
 import { MetricCard } from "@/components/factory/MetricCard";
+import { TelemetryBars } from "@/components/factory/TelemetryBars";
 import { ErrorState } from "@/components/factory/States";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useQualityOverview } from "@/hooks/use-factory";
@@ -59,6 +60,14 @@ function QualityPage() {
               emphasis="primary"
             />
           </section>
+          <TelemetryBars
+            title="Quality checkpoint results"
+            rows={[
+              { label: "Passed", value: quality.data.passed },
+              { label: "Failed", value: quality.data.failed },
+              { label: "Warnings", value: quality.data.warnings },
+            ]}
+          />
           <QualityGate report={quality.data} />
         </>
       )}

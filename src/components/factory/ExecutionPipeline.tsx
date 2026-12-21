@@ -34,7 +34,7 @@ export function ExecutionPipeline({
         <li key={step.id} className="flex min-w-0 items-center">
           <div
             className={cn(
-              "flex w-full min-w-0 items-center gap-2.5 rounded-md border px-2.5 py-2.5 transition-colors duration-300",
+              "flex w-full min-w-0 items-center gap-3 rounded-xl border px-4 py-4 transition-colors duration-300",
               stepTone[step.state],
             )}
             aria-current={step.state === "running" ? "step" : undefined}

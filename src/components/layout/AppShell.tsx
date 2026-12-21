@@ -117,10 +117,10 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, [pathname]);
 
   return (
-    <div className="flex min-h-screen bg-background">
+    <div className="console-canvas flex min-h-screen bg-background">
       <aside
         className={cn(
-          "sticky top-0 hidden h-screen shrink-0 flex-col border-r border-sidebar-border bg-sidebar transition-[width] duration-200 lg:flex",
+          "sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-sidebar-border bg-sidebar transition-[width] duration-200 lg:flex",
           collapsed ? "w-16" : "w-60",
         )}
       >
@@ -144,7 +144,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-border bg-background/85 px-3 backdrop-blur sm:px-5">
+        <header className="sticky top-0 z-30 flex h-18 items-center gap-3 border-b border-border/70 bg-background/85 px-3 backdrop-blur-xl sm:px-6">
           <Sheet>
             <SheetTrigger asChild>
               <Button
@@ -168,14 +168,14 @@ export function AppShell({ children }: { children: ReactNode }) {
           </Sheet>
 
           <div className="min-w-0 flex-1">
-            <h2 className="truncate text-sm font-semibold">{title}</h2>
-            <p className="mono-label truncate">Factory Console</p>
+            <p className="mono-label mb-1 truncate text-[9px]">Workspace / Control room</p>
+            <h2 className="truncate text-sm font-medium">{title}</h2>
           </div>
 
           <Button
             variant="outline"
             size="sm"
-            className="hidden gap-2 text-muted-foreground sm:flex"
+            className="hidden min-w-44 justify-start gap-2 rounded-xl border-border/70 bg-surface/70 text-muted-foreground sm:flex"
             onClick={() => setCommandOpen(true)}
           >
             <Search className="size-3.5" aria-hidden="true" />
@@ -207,7 +207,12 @@ export function AppShell({ children }: { children: ReactNode }) {
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" aria-label="Account menu">
+              <Button
+                variant="ghost"
+                size="icon"
+                className="factory-orb rounded-full"
+                aria-label="Account menu"
+              >
                 <UserRound className="size-4" />
               </Button>
             </DropdownMenuTrigger>
@@ -222,8 +227,10 @@ export function AppShell({ children }: { children: ReactNode }) {
           </DropdownMenu>
         </header>
 
-        <main className="min-w-0 flex-1 px-3 py-5 sm:px-5 lg:px-7">
-          <div className="mx-auto flex w-full max-w-[1500px] flex-col gap-5">{children}</div>
+        <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8">
+          <div className="page-enter mx-auto flex w-full max-w-[1500px] flex-col gap-6">
+            {children}
+          </div>
         </main>
       </div>
 
@@ -272,23 +279,25 @@ function SidebarContent({
 }) {
   return (
     <>
-      <div className="flex h-14 items-center gap-2.5 border-b border-sidebar-border px-4">
-        <span className="grid size-7 shrink-0 place-items-center rounded-md border border-primary/40 bg-primary/10 text-primary">
+      <div className="flex h-18 items-center gap-3 border-b border-sidebar-border px-4">
+        <span className="factory-orb grid size-9 shrink-0 place-items-center rounded-xl text-primary">
           <Blocks className="size-4" aria-hidden="true" />
         </span>
         {!collapsed && (
           <span className="min-w-0">
-            <span className="block truncate text-sm font-semibold">Factory Console</span>
-            <span className="mono-label block truncate">Universal AI Software Factory</span>
+            <span className="block font-display text-sm font-semibold">Universal AI</span>
+            <span className="mono-label block text-[9px] tracking-[0.14em]">Software Factory</span>
           </span>
         )}
       </div>
 
-      <nav className="flex-1 overflow-y-auto px-2 py-3" aria-label="Console sections">
+      <nav className="flex-1 overflow-y-auto px-3 py-5" aria-label="Console sections">
         {NAV.map((section) => (
           <div key={section.group ?? "main"} className="mb-3">
             {section.group && !collapsed && (
-              <div className="mono-label px-2 pb-1.5">{section.group}</div>
+              <div className="mono-label px-2 pb-2 text-[9px] tracking-[0.16em]">
+                {section.group}
+              </div>
             )}
             <ul className="space-y-0.5">
               {section.items.map((item) => {
@@ -301,9 +310,9 @@ function SidebarContent({
                       title={collapsed ? item.label : undefined}
                       aria-current={active ? "page" : undefined}
                       className={cn(
-                        "flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm transition-colors",
+                        "flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs transition-colors",
                         active
-                          ? "bg-sidebar-accent text-sidebar-accent-foreground shadow-[inset_2px_0_0_0_var(--color-primary)]"
+                          ? "border border-primary/25 bg-linear-to-r from-primary/20 to-primary-glow/5 text-sidebar-accent-foreground shadow-[inset_2px_0_0_0_var(--color-primary)]"
                           : "text-muted-foreground hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground",
                         collapsed && "justify-center px-0",
                       )}

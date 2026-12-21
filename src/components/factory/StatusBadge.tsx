@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 import type { ExecutionStatus, GateStatus } from "@/types/factory";
 
 const badge = cva(
-  "inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 font-mono text-[11px] font-medium uppercase tracking-wider whitespace-nowrap",
+  "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[10px] font-medium uppercase tracking-wider whitespace-nowrap",
   {
     variants: {
       tone: {
@@ -48,7 +48,7 @@ export function StatusBadge({
 }
 
 const executionTone: Record<ExecutionStatus, BadgeTone> = {
-  queued: "neutral",
+  queued: "warning",
   running: "active",
   validating: "info",
   completed: "success",

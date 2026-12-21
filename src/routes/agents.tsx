@@ -2,7 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { PageHeader } from "@/components/factory/PageHeader";
 import { BackendNotice } from "@/components/factory/DataModeBadge";
 import { StatusBadge, type BadgeTone } from "@/components/factory/StatusBadge";
-import { ErrorState, CardsSkeleton } from "@/components/factory/States";
+import { ErrorState, CardsSkeleton, EmptyState } from "@/components/factory/States";
+import { Bot } from "lucide-react";
 import { useAgents } from "@/hooks/use-factory";
 import { formatRelative } from "@/lib/format";
 import type { Agent } from "@/types/factory";
@@ -50,17 +51,26 @@ function AgentsPage() {
         <CardsSkeleton />
       ) : agents.isError ? (
         <ErrorState error={agents.error} onRetry={() => void agents.refetch()} />
+      ) : agents.data?.length === 0 ? (
+        <EmptyState
+          title="No agents reported"
+          description="Agent stations appear when the Factory reports its workers."
+          icon={<Bot className="size-9" aria-hidden="true" />}
+        />
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {(agents.data ?? []).map((a) => (
-            <li key={a.id} className="panel flex h-full flex-col p-4">
-              <div className="flex items-start justify-between gap-2">
-                <h2 className="text-sm font-semibold">{a.name}</h2>
+            <li key={a.id} className="panel lift-card metric-orbit flex h-full flex-col p-5">
+              <div className="flex items-start justify-between gap-3">
+                <div className="factory-orb grid size-12 shrink-0 place-items-center rounded-2xl font-display text-lg text-primary">
+                  {a.name.slice(0, 2).toUpperCase()}
+                </div>
                 <StatusBadge tone={tone[a.status]} label={a.status} pulse={a.status === "busy"} />
               </div>
+              <h2 className="mt-4 text-lg font-medium">{a.name}</h2>
               <p className="mono-label mt-1">{a.role}</p>
               <p className="mt-3 text-sm text-muted-foreground">{a.capability}</p>
-              <dl className="mt-4 space-y-2 border-t border-border pt-3">
+              <dl className="mt-5 space-y-3 border-t border-border pt-4">
                 <div>
                   <dt className="mono-label">Current task</dt>
                   <dd className="mt-0.5 text-sm">{a.currentTask ?? "—"}</dd>
