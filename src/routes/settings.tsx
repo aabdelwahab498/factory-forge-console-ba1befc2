@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { PageHeader } from "@/components/factory/PageHeader";
 import { HealthIndicator } from "@/components/factory/HealthIndicator";
-import { DataModeBadge } from "@/components/factory/DataModeBadge";
+import { DataModeBadge, DEMO_PRESENTATION } from "@/components/factory/DataModeBadge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -59,8 +59,14 @@ function SettingsPage() {
       />
 
       <Section title="Factory">
-        <Field label="Version" value={health.data?.version ?? "unknown"} />
-        <Field label="Environment" value={health.data?.environment ?? "unknown"} />
+        <Field
+          label="Version"
+          value={DEMO_PRESENTATION ? "v1.0-demo" : (health.data?.version ?? "unknown")}
+        />
+        <Field
+          label="Environment"
+          value={DEMO_PRESENTATION ? "Demo" : (health.data?.environment ?? "unknown")}
+        />
         <div>
           <span className="mono-label">Runtime status</span>
           <div className="mt-1">

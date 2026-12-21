@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { FactoryApiError } from "@/api/client";
 import { cn } from "@/lib/utils";
+import { DEMO_PRESENTATION } from "./DataModeBadge";
 
 export function EmptyState({
   title,
@@ -45,6 +46,15 @@ export function ErrorState({
   const apiError = error instanceof FactoryApiError ? error : null;
   const code = apiError?.status === 422 ? "validation_error" : (apiError?.code ?? "unknown_error");
   const notConfigured = code === "not_configured";
+
+  if (DEMO_PRESENTATION && apiError && (apiError.status === 0 || apiError.status >= 500)) {
+    return (
+      <EmptyState
+        title="Demo preview"
+        description="Demo data will appear here during the live walkthrough."
+      />
+    );
+  }
 
   const HEADINGS: Record<string, string> = {
     not_configured: "Factory backend not configured",

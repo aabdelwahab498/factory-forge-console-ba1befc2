@@ -40,7 +40,7 @@ import {
   CommandList,
 } from "@/components/ui/command";
 import { HealthIndicator } from "@/components/factory/HealthIndicator";
-import { DataModeBadge } from "@/components/factory/DataModeBadge";
+import { DataModeBadge, DEMO_PRESENTATION } from "@/components/factory/DataModeBadge";
 import { useFactoryHealth } from "@/hooks/use-factory";
 
 type NavItem = { to: string; label: string; icon: typeof Gauge };
@@ -339,7 +339,9 @@ function SidebarContent({
             <div className="mono-label">Factory status</div>
             <HealthIndicator status={status} className="mt-1" />
             <div className="mono-label mt-3">Version</div>
-            <div className="font-mono text-xs">{version ?? "unknown"}</div>
+            <div className="font-mono text-xs">
+              {DEMO_PRESENTATION ? "v1.0-demo" : (version ?? "unknown")}
+            </div>
             <DataModeBadge className="mt-3" />
           </>
         )}

@@ -1,5 +1,6 @@
 import { cn } from "@/lib/utils";
 import type { ComponentStatus } from "@/types/factory";
+import { DEMO_PRESENTATION } from "./DataModeBadge";
 
 const tone: Record<ComponentStatus, string> = {
   operational: "text-success",
@@ -24,6 +25,13 @@ export function HealthIndicator({
   text?: string;
   className?: string;
 }) {
+  if (DEMO_PRESENTATION)
+    return (
+      <span className={cn("inline-flex items-center gap-2 text-xs text-success", className)}>
+        <span aria-hidden="true" className="size-2 rounded-full bg-current" />
+        <span className="font-medium">Demo · Healthy</span>
+      </span>
+    );
   return (
     <span className={cn("inline-flex items-center gap-2 text-xs", tone[status], className)}>
       <span

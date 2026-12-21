@@ -3,8 +3,8 @@ import { Activity, Boxes, CheckCircle2, FolderGit2, ShieldCheck, Sparkles } from
 import { MetricCard } from "@/components/factory/MetricCard";
 import { ExecutionTable } from "@/components/factory/ExecutionTable";
 import { HealthIndicator } from "@/components/factory/HealthIndicator";
-import { BackendNotice } from "@/components/factory/DataModeBadge";
-import { ErrorState, TableSkeleton } from "@/components/factory/States";
+import { BackendNotice, DEMO_PRESENTATION } from "@/components/factory/DataModeBadge";
+import { EmptyState, ErrorState, TableSkeleton } from "@/components/factory/States";
 import { Button } from "@/components/ui/button";
 import { QualityBadge } from "@/components/factory/StatusBadge";
 import { FactoryFloor } from "@/components/factory/FactoryFloor";
@@ -95,7 +95,9 @@ function OverviewPage() {
               label="Factory status"
               loading={summary.isPending && health.isPending}
               value={
-                health.isError ? (
+                DEMO_PRESENTATION ? (
+                  "Healthy"
+                ) : health.isError ? (
                   <span className="text-destructive text-lg">Unreachable</span>
                 ) : (
                   <span className="capitalize">
@@ -104,7 +106,11 @@ function OverviewPage() {
                 )
               }
               hint={
-                health.data?.environment ? `Environment · ${health.data.environment}` : undefined
+                DEMO_PRESENTATION
+                  ? "Environment · Demo"
+                  : health.data?.environment
+                    ? `Environment · ${health.data.environment}`
+                    : undefined
               }
               icon={<ShieldCheck className="size-4" />}
             />
@@ -169,7 +175,11 @@ function OverviewPage() {
             {quality.data && <QualityBadge status={quality.data.overall} />}
           </div>
           {quality.isError ? (
-            <p className="mt-3 text-sm text-muted-foreground">Quality data not available.</p>
+            <p className="mt-3 text-sm text-muted-foreground">
+              {DEMO_PRESENTATION
+                ? "Demo data will appear here during the live walkthrough."
+                : "Quality data not available."}
+            </p>
           ) : (
             <dl className="mt-4 grid grid-cols-2 gap-3">
               <Stat label="Passed" value={quality.data?.passed} tone="text-success" />
@@ -194,7 +204,12 @@ function OverviewPage() {
           <h2 id="factory-health" className="mono-label">
             Factory health
           </h2>
-          {health.isError ? (
+          {DEMO_PRESENTATION && health.isError ? (
+            <EmptyState
+              title="Demo · Healthy"
+              description="Environment · Demo · v1.0-demo. Demo data will appear here during the live walkthrough."
+            />
+          ) : health.isError ? (
             <p className="mt-3 text-sm text-muted-foreground">
               The Factory Control Plane could not be reached.
             </p>
