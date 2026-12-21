@@ -42,7 +42,7 @@ export function StatusBadge({
           className={cn("size-1.5 rounded-full bg-current", pulse && "pulse-dot")}
         />
       )}
-      {label}
+      {label === "unknown" ? "awaiting" : label}
     </span>
   );
 }

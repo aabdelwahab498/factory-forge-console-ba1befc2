@@ -53,7 +53,7 @@ function ProjectWorkspace() {
         <BackLink />
         <ErrorState
           error={project.error}
-          title="Project unavailable"
+          title="This project could not be opened"
           onRetry={() => void project.refetch()}
         />
       </>

@@ -57,7 +57,7 @@ function ExecutionDetailPage() {
         <BackLink />
         <ErrorState
           error={execution.error}
-          title="Execution unavailable"
+          title="This execution could not be opened"
           onRetry={() => void execution.refetch()}
         />
       </>
@@ -108,36 +108,36 @@ function ExecutionDetailPage() {
 
         <TabsContent value="logs">
           <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(280px,360px)]">
-          <div className="panel overflow-hidden">
-            <div className="border-b border-border px-4 py-2.5">
-              <span className="mono-label">Execution log</span>
+            <div className="panel overflow-hidden">
+              <div className="border-b border-border px-4 py-2.5">
+                <span className="mono-label">Execution log</span>
+              </div>
+              <div className="max-h-[26rem] overflow-auto bg-background/60 p-4 font-mono text-xs leading-relaxed">
+                {e.logs.length === 0 ? (
+                  <p className="text-muted-foreground">No log lines reported.</p>
+                ) : (
+                  e.logs.map((line, i) => (
+                    <div key={i} className="flex gap-3 py-0.5">
+                      <span className="shrink-0 text-muted-foreground">{formatTime(line.ts)}</span>
+                      <span
+                        className={cn(
+                          "w-12 shrink-0 uppercase",
+                          line.level === "error" && "text-destructive",
+                          line.level === "warn" && "text-warning",
+                          line.level === "info" && "text-info",
+                          line.level === "debug" && "text-muted-foreground",
+                        )}
+                      >
+                        {line.level}
+                      </span>
+                      <span className="shrink-0 text-primary">{line.source}</span>
+                      <span className="break-all">{line.message}</span>
+                    </div>
+                  ))
+                )}
+              </div>
             </div>
-            <div className="max-h-[26rem] overflow-auto bg-background/60 p-4 font-mono text-xs leading-relaxed">
-              {e.logs.length === 0 ? (
-                <p className="text-muted-foreground">No log lines reported.</p>
-              ) : (
-                e.logs.map((line, i) => (
-                  <div key={i} className="flex gap-3 py-0.5">
-                    <span className="shrink-0 text-muted-foreground">{formatTime(line.ts)}</span>
-                    <span
-                      className={cn(
-                        "w-12 shrink-0 uppercase",
-                        line.level === "error" && "text-destructive",
-                        line.level === "warn" && "text-warning",
-                        line.level === "info" && "text-info",
-                        line.level === "debug" && "text-muted-foreground",
-                      )}
-                    >
-                      {line.level}
-                    </span>
-                    <span className="shrink-0 text-primary">{line.source}</span>
-                    <span className="break-all">{line.message}</span>
-                  </div>
-                ))
-              )}
-            </div>
-          </div>
-          <ExecutionSummary key={e.id} execution={e} />
+            <ExecutionSummary key={e.id} execution={e} />
           </div>
         </TabsContent>
 
@@ -169,7 +169,7 @@ function ExecutionDetailPage() {
           ) : quality.isPending ? (
             <Skeleton className="h-72 rounded-lg" />
           ) : quality.isError || !quality.data ? (
-            <ErrorState error={quality.error} title="Quality report unavailable" />
+            <ErrorState error={quality.error} title="Quality report could not be opened" />
           ) : (
             <QualityGate report={quality.data} />
           )}
