@@ -28,13 +28,10 @@ export const Route = createFileRoute("/finops")({
   component: FinOpsPage,
 });
 
-const number = (value: number | null) =>
-  value == null ? "Not available" : value.toLocaleString("en-US");
+const number = (value: number | null) => (value == null ? "—" : value.toLocaleString("en-US"));
 
 const money = (value: number | null) =>
-  value == null
-    ? "Not available"
-    : `$${value.toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
+  value == null ? "—" : `$${value.toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
 
 function FinOpsPage() {
   const finops = useFinOps();
@@ -74,7 +71,7 @@ function FinOpsPage() {
           <section className="panel">
             <div className="flex items-center justify-between border-b border-border px-4 py-2.5">
               <span className="mono-label">Usage by model</span>
-              <span className="mono-label">{finops.data.period ?? "Period not reported"}</span>
+              <span className="mono-label">{finops.data.period ?? "Period pending"}</span>
             </div>
             {finops.data.byModel.length === 0 ? (
               <EmptyState

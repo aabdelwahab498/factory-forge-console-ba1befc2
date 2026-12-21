@@ -15,8 +15,7 @@ export function TelemetryBars({
             <div className="mb-2 flex min-w-0 justify-between gap-3 text-xs">
               <dt className="truncate text-muted-foreground">{row.label}</dt>
               <dd className="shrink-0 font-mono">
-                {row.display ??
-                  (row.value == null ? "Not reported" : row.value.toLocaleString("en-US"))}
+                {row.display ?? (row.value == null ? "—" : row.value.toLocaleString("en-US"))}
               </dd>
             </div>
             <div className="h-2 overflow-hidden rounded-full bg-muted" aria-hidden="true">

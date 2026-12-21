@@ -50,8 +50,8 @@ export function ErrorState({
   if (DEMO_PRESENTATION && apiError && (apiError.status === 0 || apiError.status >= 500)) {
     return (
       <EmptyState
-        title="Demo preview"
-        description="Demo data will appear here during the live walkthrough."
+        title="Demo mode"
+        description="This section fills in once a live Factory is connected. Sample figures are on the Overview, and Generate plays a simulated production run."
       />
     );
   }

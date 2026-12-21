@@ -29,7 +29,7 @@ export const Route = createFileRoute("/sla")({
   component: SlaPage,
 });
 
-const pct = (value: number | null) => (value == null ? "Not available" : `${value}%`);
+const pct = (value: number | null) => (value == null ? "—" : `${value}%`);
 
 function SlaPage() {
   const sla = useSla();
@@ -38,7 +38,7 @@ function SlaPage() {
     <>
       <PageHeader
         title="Service levels"
-        description="Targets and measured attainment reported by the Factory. Unknown values are shown as unknown."
+        description="Targets and measured attainment reported by the Factory. Figures the Factory has not sent stay blank."
       />
       <BackendNotice context="these service level figures" />
 
@@ -49,7 +49,7 @@ function SlaPage() {
       ) : (
         <>
           <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            <MetricCard label="Tier" value={sla.data.tier ?? "Not available"} />
+            <MetricCard label="Tier" value={sla.data.tier ?? "—"} />
             <MetricCard label="Uptime target" value={pct(sla.data.uptimeTargetPct)} />
             <MetricCard
               label="Uptime actual"
@@ -60,7 +60,7 @@ function SlaPage() {
               label="Generation target"
               value={
                 sla.data.generationTimeTargetMinutes == null
-                  ? "Not available"
+                  ? "—"
                   : `${sla.data.generationTimeTargetMinutes} min`
               }
             />
@@ -85,11 +85,11 @@ function SlaPage() {
           <section className="panel grid gap-4 p-4 sm:grid-cols-2">
             <div>
               <div className="mono-label">Support window</div>
-              <div className="mt-1 text-sm">{sla.data.supportWindow ?? "Not available"}</div>
+              <div className="mt-1 text-sm">{sla.data.supportWindow ?? "—"}</div>
             </div>
             <div>
               <div className="mono-label">Response time target</div>
-              <div className="mt-1 text-sm">{sla.data.responseTimeTarget ?? "Not available"}</div>
+              <div className="mt-1 text-sm">{sla.data.responseTimeTarget ?? "—"}</div>
             </div>
           </section>
 
@@ -108,12 +108,10 @@ function SlaPage() {
                   <li key={c.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
                     <span className="min-w-40 flex-1 text-sm">{c.name}</span>
                     <span className="mono-label">target {c.target}</span>
-                    <span className="text-xs text-muted-foreground">
-                      actual {c.actual ?? "not available"}
-                    </span>
+                    <span className="text-xs text-muted-foreground">actual {c.actual ?? "—"}</span>
                     <StatusBadge
                       tone={c.met == null ? "neutral" : c.met ? "success" : "danger"}
-                      label={c.met == null ? "unknown" : c.met ? "met" : "breached"}
+                      label={c.met == null ? "awaiting" : c.met ? "met" : "breached"}
                     />
                   </li>
                 ))}

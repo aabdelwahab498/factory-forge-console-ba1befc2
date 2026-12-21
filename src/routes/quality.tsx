@@ -36,7 +36,7 @@ function QualityPage() {
     <>
       <PageHeader
         title="Quality Center"
-        description="The Factory proves the quality of everything it generates. Unknown results are never shown as passing."
+        description="The Factory proves the quality of everything it generates. Unverified results are never shown as passing."
       />
       <BackendNotice context="this quality report" />
 
@@ -52,11 +52,7 @@ function QualityPage() {
             <MetricCard label="Warnings" value={quality.data.warnings} />
             <MetricCard
               label="Validation rate"
-              value={
-                quality.data.validationRate != null
-                  ? `${quality.data.validationRate}%`
-                  : "Not available"
-              }
+              value={quality.data.validationRate != null ? `${quality.data.validationRate}%` : "—"}
               emphasis="primary"
             />
           </section>

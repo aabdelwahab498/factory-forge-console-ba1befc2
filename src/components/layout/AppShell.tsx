@@ -41,6 +41,7 @@ import {
 } from "@/components/ui/command";
 import { HealthIndicator } from "@/components/factory/HealthIndicator";
 import { DataModeBadge, DEMO_PRESENTATION } from "@/components/factory/DataModeBadge";
+import { DEMO_NOTE } from "@/components/factory/demo";
 import { useFactoryHealth } from "@/hooks/use-factory";
 
 type NavItem = { to: string; label: string; icon: typeof Gauge };
@@ -198,9 +199,9 @@ export function AppShell({ children }: { children: ReactNode }) {
               text={
                 health.isPending
                   ? "Checking Factory"
-                  : health.isError
-                    ? "Factory unreachable"
-                    : `Factory ${health.data?.status ?? "unknown"}`
+                  : health.data?.status
+                    ? `Factory ${health.data.status}`
+                    : undefined
               }
             />
           </div>
@@ -232,6 +233,11 @@ export function AppShell({ children }: { children: ReactNode }) {
             {children}
           </div>
         </main>
+        {DEMO_PRESENTATION && health.isError && (
+          <footer className="border-t border-border/60 px-4 py-3 text-center font-mono text-[10px] text-muted-foreground sm:px-6">
+            {DEMO_NOTE}
+          </footer>
+        )}
       </div>
 
       <CommandDialog open={commandOpen} onOpenChange={setCommandOpen}>
@@ -340,7 +346,7 @@ function SidebarContent({
             <HealthIndicator status={status} className="mt-1" />
             <div className="mono-label mt-3">Version</div>
             <div className="font-mono text-xs">
-              {DEMO_PRESENTATION ? "v1.0-demo" : (version ?? "unknown")}
+              {DEMO_PRESENTATION ? "v1.0-demo" : (version ?? "—")}
             </div>
             <DataModeBadge className="mt-3" />
           </>

@@ -163,7 +163,7 @@ function ExecutionDetailPage() {
         <TabsContent value="quality">
           {!e.qualityReportId ? (
             <EmptyState
-              title="Quality result not available"
+              title="Quality result pending"
               description="The Factory has not reported a quality gate evaluation for this execution."
             />
           ) : quality.isPending ? (

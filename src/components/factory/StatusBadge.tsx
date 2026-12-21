@@ -62,7 +62,7 @@ export function ExecutionStatusBadge({ status }: { status: ExecutionStatus }) {
   return (
     <StatusBadge
       tone={executionTone[status]}
-      label={status === "unknown" ? "unknown" : status}
+      label={status === "unknown" ? "awaiting" : status}
       pulse={status === "running" || status === "validating"}
     />
   );
@@ -79,7 +79,7 @@ const gateLabel: Record<GateStatus, string> = {
   pass: "pass",
   fail: "fail",
   warning: "warning",
-  not_available: "not available",
+  not_available: "pending",
 };
 
 export function QualityBadge({ status }: { status: GateStatus }) {

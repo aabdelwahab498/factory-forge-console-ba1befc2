@@ -28,7 +28,7 @@ export function QualityGate({ report }: { report: QualityReport }) {
             report.overall === "not_available" && "text-muted-foreground",
           )}
         >
-          {report.overall === "not_available" ? "not available" : report.overall}
+          {report.overall === "not_available" ? "pending" : report.overall}
         </span>
       </div>
     </div>

@@ -61,11 +61,11 @@ function SettingsPage() {
       <Section title="Factory">
         <Field
           label="Version"
-          value={DEMO_PRESENTATION ? "v1.0-demo" : (health.data?.version ?? "unknown")}
+          value={DEMO_PRESENTATION ? "v1.0-demo" : (health.data?.version ?? "—")}
         />
         <Field
           label="Environment"
-          value={DEMO_PRESENTATION ? "Demo" : (health.data?.environment ?? "unknown")}
+          value={DEMO_PRESENTATION ? "Demo" : (health.data?.environment ?? "—")}
         />
         <div>
           <span className="mono-label">Runtime status</span>
@@ -83,7 +83,7 @@ function SettingsPage() {
           <Input
             id="api-url"
             readOnly
-            value={FACTORY_API_URL || "Not configured (VITE_FACTORY_API_URL)"}
+            value={FACTORY_API_URL || "Demo preview — live backend not connected"}
             className="mt-1 font-mono text-xs"
           />
           <p className="mt-1.5 text-xs text-muted-foreground">

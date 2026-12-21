@@ -13,7 +13,7 @@ const label: Record<ComponentStatus, string> = {
   operational: "Operational",
   degraded: "Degraded",
   down: "Down",
-  unknown: "Unknown",
+  unknown: "Awaiting status",
 };
 
 export function HealthIndicator({
@@ -22,14 +22,14 @@ export function HealthIndicator({
   className,
 }: {
   status: ComponentStatus;
-  text?: string;
+  text?: string | undefined;
   className?: string;
 }) {
   if (DEMO_PRESENTATION)
     return (
-      <span className={cn("inline-flex items-center gap-2 text-xs text-success", className)}>
+      <span className={cn("inline-flex items-center gap-2 text-xs text-primary", className)}>
         <span aria-hidden="true" className="size-2 rounded-full bg-current" />
-        <span className="font-medium">Demo · Healthy</span>
+        {text !== "" && <span className="font-medium">Demo mode</span>}
       </span>
     );
   return (
