@@ -3,6 +3,7 @@ import { ArrowLeft } from "lucide-react";
 import { PageHeader } from "@/components/factory/PageHeader";
 import { BackendNotice } from "@/components/factory/DataModeBadge";
 import { ExecutionPipeline } from "@/components/factory/ExecutionPipeline";
+import { ExecutionSummary } from "@/components/factory/ExecutionSummary";
 import { ExecutionStatusBadge, QualityBadge } from "@/components/factory/StatusBadge";
 import { QualityGate } from "@/components/factory/QualityGate";
 import { EmptyState, ErrorState } from "@/components/factory/States";
@@ -106,6 +107,7 @@ function ExecutionDetailPage() {
         </TabsContent>
 
         <TabsContent value="logs">
+          <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(280px,360px)]">
           <div className="panel overflow-hidden">
             <div className="border-b border-border px-4 py-2.5">
               <span className="mono-label">Execution log</span>
@@ -134,6 +136,8 @@ function ExecutionDetailPage() {
                 ))
               )}
             </div>
+          </div>
+          <ExecutionSummary key={e.id} execution={e} />
           </div>
         </TabsContent>
 
