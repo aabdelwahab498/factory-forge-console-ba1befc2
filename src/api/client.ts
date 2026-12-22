@@ -4,9 +4,13 @@
  * No mock or fallback data is ever produced here.
  */
 
-/** Backend base URL. Configured via environment only — never hardcoded. */
-export const FACTORY_API_URL: string =
-  (import.meta.env["VITE_FACTORY_API_URL"] as string | undefined)?.replace(/\/$/, "") ?? "";
+/** Live Factory backend, used when the build has no VITE_FACTORY_API_URL. */
+const DEFAULT_FACTORY_API_URL = "https://factory-api.nextnext-gen.com";
+
+/** Backend base URL: VITE_FACTORY_API_URL when set, otherwise the live Factory. */
+export const FACTORY_API_URL: string = (
+  (import.meta.env["VITE_FACTORY_API_URL"] as string | undefined) || DEFAULT_FACTORY_API_URL
+).replace(/\/$/, "");
 
 /** Every Factory REST route is served under this prefix by the existing backend. */
 export const API_PREFIX = "/api";
