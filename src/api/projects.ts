@@ -1,5 +1,5 @@
 import { factoryFetch } from "./client";
-import { arrayOf, str, unwrap, type Raw } from "./normalize";
+import { arrayOf, str, time, unwrap, type Raw } from "./normalize";
 import type { GateStatus, Project } from "@/types/factory";
 
 function projectStatus(value: string | null): Project["status"] {
@@ -24,12 +24,12 @@ function toProject(raw: Raw, index = 0): Project {
     id: str(raw, "id", "projectId", "project_id") ?? `project_${index}`,
     name: str(raw, "name", "projectName", "title") ?? "Untitled project",
     description: str(raw, "description", "requirement", "summary") ?? "",
-    technology: str(raw, "technology", "stack", "framework") ?? "—",
+    technology: str(raw, "technology", "stack", "framework", "domain") ?? "—",
     language: str(raw, "language", "primaryLanguage") ?? "—",
     status: projectStatus(str(raw, "status", "state")),
     quality: gate(str(raw, "quality", "qualityStatus", "gate")),
-    lastExecutionAt: str(raw, "lastExecutionAt", "last_execution_at", "lastRunAt"),
-    updatedAt: str(raw, "updatedAt", "modifiedAt", "createdAt") ?? "",
+    lastExecutionAt: time(raw, "lastExecutionAt", "last_execution_at", "lastRunAt"),
+    updatedAt: time(raw, "updatedAt", "modifiedAt", "createdAt") ?? "",
   };
 }
 

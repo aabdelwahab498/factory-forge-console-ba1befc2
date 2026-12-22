@@ -1,11 +1,10 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ArrowRight, ChevronDown, FileCode2, RotateCcw, Sparkles, Square } from "lucide-react";
+import { ArrowRight, ChevronDown, FileCode2, RotateCcw, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { ErrorState } from "@/components/factory/States";
 import { StatusBadge } from "@/components/factory/StatusBadge";
-import { FactoryFloor, STATIONS } from "@/components/factory/FactoryFloor";
-import { DemoTag, isDemoFallback } from "@/components/factory/demo";
+import { FactoryFloor } from "@/components/factory/FactoryFloor";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -69,26 +68,6 @@ function GenerationPage() {
   const [advanced, setAdvanced] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<ProjectDeliveryResult | null>(null);
-  // Demo simulation only: station index, STATIONS.length when finished, null when off.
-  const [demoStage, setDemoStage] = useState<number | null>(null);
-  const [demoRunning, setDemoRunning] = useState(false);
-  const demoDone = demoStage != null && demoStage >= STATIONS.length;
-
-  useEffect(() => {
-    if (!demoRunning || demoStage == null || demoStage >= STATIONS.length) return;
-    const timer = window.setTimeout(() => setDemoStage(demoStage + 1), 1400);
-    return () => window.clearTimeout(timer);
-  }, [demoRunning, demoStage]);
-
-  const startDemo = () => {
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    setDemoStage(reduced ? STATIONS.length : 0);
-    setDemoRunning(!reduced);
-    document
-      .getElementById("production-line")
-      ?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
-  };
-
   const submit = () => {
     const parsed = generationRequestSchema.safeParse({
       prompt,
@@ -100,15 +79,13 @@ function GenerationPage() {
       return;
     }
     setError(null);
-    setDemoStage(null);
     mutation.mutate(parsed.data, {
       onSuccess: (res) => {
         setResult(res);
         toast.success("The Factory accepted your request");
       },
-      onError: (cause) => {
-        if (isDemoFallback({ isError: true, error: cause })) startDemo();
-        else toast.error("The Factory rejected this generation request");
+      onError: () => {
+        toast.error("The Factory could not complete this generation request");
       },
     });
   };
@@ -207,7 +184,7 @@ function GenerationPage() {
               size="lg"
               className="h-12 rounded-xl"
               onClick={submit}
-              disabled={mutation.isPending || (demoRunning && !demoDone)}
+              disabled={mutation.isPending}
             >
               <Sparkles className="size-4" aria-hidden="true" />
               {mutation.isPending ? "Factory is building your project…" : "Start Production"}
@@ -251,55 +228,10 @@ function GenerationPage() {
       </section>
 
       <div id="production-line" className="scroll-mt-24">
-        <FactoryFloor compact busy={mutation.isPending} activeIndex={demoStage} />
+        <FactoryFloor compact busy={mutation.isPending} />
       </div>
 
-      {demoStage != null && (
-        <section className="panel p-5 sm:p-6" aria-label="Demo production run">
-          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
-            <div className="min-w-0">
-              <h2 className="flex flex-wrap items-center gap-2 text-base font-medium">
-                Production run
-                <DemoTag label="Demo simulation" />
-              </h2>
-              <p className="mt-1 text-xs leading-relaxed text-muted-foreground" aria-live="polite">
-                {demoDone
-                  ? "Simulation finished. No software was generated — a live Factory runs these stations for real."
-                  : demoRunning
-                    ? `Station ${demoStage + 1} of ${STATIONS.length} · ${STATIONS[demoStage]?.name ?? ""}`
-                    : `Stopped at station ${demoStage + 1} of ${STATIONS.length}.`}
-              </p>
-            </div>
-            {demoDone || !demoRunning ? (
-              <Button variant="outline" size="sm" onClick={startDemo}>
-                <RotateCcw className="size-3.5" aria-hidden="true" />
-                Replay
-              </Button>
-            ) : (
-              <Button variant="outline" size="sm" onClick={() => setDemoRunning(false)}>
-                <Square className="size-3.5" aria-hidden="true" />
-                Stop
-              </Button>
-            )}
-          </div>
-          <div className="mt-4 h-2 overflow-hidden rounded-full bg-muted" aria-hidden="true">
-            <div
-              className="telemetry-fill"
-              style={{
-                width: `${(Math.min(demoStage, STATIONS.length) / STATIONS.length) * 100}%`,
-              }}
-            />
-          </div>
-        </section>
-      )}
-
-      {mutation.isError && demoStage == null && (
-        <ErrorState
-          error={mutation.error}
-          title="Factory rejected this generation request"
-          onRetry={() => submit()}
-        />
-      )}
+      {mutation.isError && <ErrorState error={mutation.error} onRetry={() => submit()} />}
     </>
   );
 }

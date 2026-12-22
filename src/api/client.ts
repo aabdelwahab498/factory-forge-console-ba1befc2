@@ -1,7 +1,7 @@
 /**
  * Single API client for the Universal AI Software Factory backend.
  * There is exactly one source of truth: the real Factory REST API.
- * No demo, mock or fallback data is ever produced here.
+ * No mock or fallback data is ever produced here.
  */
 
 /** Backend base URL. Configured via environment only — never hardcoded. */
@@ -29,7 +29,11 @@ export class FactoryApiError extends Error {
   }
 }
 
-export async function factoryFetch<T>(path: string, init?: RequestInit): Promise<T> {
+export async function factoryFetch<T>(
+  path: string,
+  init?: RequestInit,
+  prefix: string = API_PREFIX,
+): Promise<T> {
   if (!IS_CONFIGURED) {
     throw new FactoryApiError(
       "No Factory backend URL is configured for this Console.",
@@ -40,7 +44,7 @@ export async function factoryFetch<T>(path: string, init?: RequestInit): Promise
 
   let res: Response;
   try {
-    res = await fetch(`${FACTORY_API_URL}${API_PREFIX}${path}`, {
+    res = await fetch(`${FACTORY_API_URL}${prefix}${path}`, {
       ...init,
       signal: init?.signal ?? AbortSignal.timeout(REQUEST_TIMEOUT_MS),
       headers: {

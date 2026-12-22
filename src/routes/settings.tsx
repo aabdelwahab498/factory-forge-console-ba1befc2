@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { PageHeader } from "@/components/factory/PageHeader";
 import { HealthIndicator } from "@/components/factory/HealthIndicator";
-import { DataModeBadge, DEMO_PRESENTATION } from "@/components/factory/DataModeBadge";
+import { DataModeBadge } from "@/components/factory/DataModeBadge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -59,14 +59,8 @@ function SettingsPage() {
       />
 
       <Section title="Factory">
-        <Field
-          label="Version"
-          value={DEMO_PRESENTATION ? "v1.0-demo" : (health.data?.version ?? "—")}
-        />
-        <Field
-          label="Environment"
-          value={DEMO_PRESENTATION ? "Demo" : (health.data?.environment ?? "—")}
-        />
+        <Field label="Version" value={health.data?.version ?? "—"} />
+        <Field label="Environment" value={health.data?.environment ?? "—"} />
         <div>
           <span className="mono-label">Runtime status</span>
           <div className="mt-1">
@@ -83,7 +77,7 @@ function SettingsPage() {
           <Input
             id="api-url"
             readOnly
-            value={FACTORY_API_URL || "Demo preview — live backend not connected"}
+            value={FACTORY_API_URL || "No backend URL set"}
             className="mt-1 font-mono text-xs"
           />
           <p className="mt-1.5 text-xs text-muted-foreground">

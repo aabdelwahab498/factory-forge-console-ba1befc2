@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
-import { DemoTag } from "./demo";
 
 export function MetricCard({
   label,
@@ -10,7 +9,6 @@ export function MetricCard({
   icon,
   loading,
   emphasis,
-  demo,
   className,
 }: {
   label: string;
@@ -19,16 +17,12 @@ export function MetricCard({
   icon?: ReactNode;
   loading?: boolean;
   emphasis?: "default" | "primary";
-  demo?: boolean;
   className?: string;
 }) {
   return (
     <div className={cn("panel lift-card metric-orbit p-5 sm:p-6", className)}>
       <div className="flex items-start justify-between gap-3">
-        <span className="mono-label flex min-w-0 flex-wrap items-center gap-2">
-          {label}
-          {demo && <DemoTag />}
-        </span>
+        <span className="mono-label flex min-w-0 flex-wrap items-center gap-2">{label}</span>
         {icon && (
           <span className="factory-orb grid size-8 shrink-0 place-items-center rounded-lg text-primary">
             {icon}

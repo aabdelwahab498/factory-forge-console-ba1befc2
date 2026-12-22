@@ -47,6 +47,28 @@ export function num(source: Raw, ...keys: string[]): number | null {
   return null;
 }
 
+/** Reads a timestamp as ISO text; the Factory sends epoch seconds. */
+export function time(source: Raw, ...keys: string[]): string | null {
+  const value = read(source, keys);
+  const numeric =
+    typeof value === "number"
+      ? value
+      : typeof value === "string" && value.trim() !== "" && Number.isFinite(Number(value))
+        ? Number(value)
+        : null;
+  if (numeric != null) {
+    const date = new Date(numeric < 1e11 ? numeric * 1000 : numeric);
+    return Number.isNaN(date.getTime()) ? null : date.toISOString();
+  }
+  return typeof value === "string" && value.trim() !== "" ? value : null;
+}
+
+/** "persistent_store" -> "Persistent store". */
+export function humanize(value: string): string {
+  const text = value.replace(/[_-]+/g, " ").trim();
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
 export function bool(source: Raw, ...keys: string[]): boolean | null {
   const value = read(source, keys);
   return typeof value === "boolean" ? value : null;

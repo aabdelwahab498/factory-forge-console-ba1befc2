@@ -1,17 +1,19 @@
 import { factoryFetch } from "./client";
-import { arrayOf, str, strList, type Raw } from "./normalize";
+import { arrayOf, humanize, str, strList, time, type Raw } from "./normalize";
 import type { Agent, Workflow } from "@/types/factory";
 
 function toAgent(raw: Raw, index: number): Agent {
   const status = (str(raw, "status", "state") ?? "").toLowerCase();
   return {
-    id: str(raw, "id", "agentId") ?? `agent_${index}`,
-    name: str(raw, "name", "title") ?? "Agent",
+    id: str(raw, "id", "agentId", "role") ?? `agent_${index}`,
+    name:
+      str(raw, "name", "title") ??
+      (str(raw, "role") ? humanize(str(raw, "role") as string) : "Agent"),
     role: str(raw, "role", "type") ?? "—",
-    capability: str(raw, "capability", "capabilities", "specialization") ?? "—",
+    capability: str(raw, "capability", "capabilities", "specialization", "station") ?? "—",
     status: (["ready", "busy", "offline"].includes(status) ? status : "unknown") as Agent["status"],
     currentTask: str(raw, "currentTask", "task", "activeTask"),
-    lastActivityAt: str(raw, "lastActivityAt", "lastSeenAt", "updatedAt"),
+    lastActivityAt: time(raw, "lastActivityAt", "lastSeenAt", "updatedAt"),
   };
 }
 
@@ -24,7 +26,7 @@ function toWorkflow(raw: Raw, index: number): Workflow {
     description: str(raw, "description", "summary") ?? "",
     stages: strList(raw, "stages", "steps", "phases"),
     status: (["available", "disabled"].includes(status) ? status : "unknown") as Workflow["status"],
-    lastRunAt: str(raw, "lastRunAt", "lastExecutedAt"),
+    lastRunAt: time(raw, "lastRunAt", "lastExecutedAt"),
   };
 }
 

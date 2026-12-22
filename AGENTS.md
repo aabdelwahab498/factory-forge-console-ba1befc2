@@ -10,3 +10,4 @@
 <!-- LOVABLE:END -->
 
 - Execution summaries use the AI Gateway SDK in server-only helpers, called through a validated server function from the execution UI; the Factory API and polling remain authoritative.
+- The Factory URL comes only from `VITE_FACTORY_API_URL` (set in `.env`); every page renders live responses mapped in `src/api/*`, with no demo or sample fallbacks, because substitute data hides real backend state.

@@ -4,7 +4,6 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { FactoryApiError } from "@/api/client";
 import { cn } from "@/lib/utils";
-import { DEMO_PRESENTATION } from "./DataModeBadge";
 
 export function EmptyState({
   title,
@@ -47,15 +46,6 @@ export function ErrorState({
   const code = apiError?.status === 422 ? "validation_error" : (apiError?.code ?? "unknown_error");
   const notConfigured = code === "not_configured";
 
-  if (DEMO_PRESENTATION && apiError && (apiError.status === 0 || apiError.status >= 500)) {
-    return (
-      <EmptyState
-        title="Demo mode"
-        description="This section fills in once a live Factory is connected. Sample figures are on the Overview, and Generate plays a simulated production run."
-      />
-    );
-  }
-
   const HEADINGS: Record<string, string> = {
     not_configured: "Factory backend not configured",
     unreachable: "Factory backend unavailable",
@@ -69,7 +59,7 @@ export function ErrorState({
     not_configured:
       "No Factory backend URL is configured for this Console, so no data can be shown.",
     unreachable:
-      "The Console could not reach the Universal AI Software Factory. Check the backend connection and try again.",
+      "The Console could not reach the Universal AI Software Factory just now. Nothing is shown in its place — try again in a moment.",
     timeout:
       "The Factory backend accepted the request but did not respond in time. Nothing is shown in its place.",
     server_error: `The Factory backend failed while handling this request (HTTP ${apiError?.status ?? 500}).`,
@@ -89,9 +79,9 @@ export function ErrorState({
   return (
     <div
       role="alert"
-      className="panel grid gap-4 border-destructive/20 px-5 py-7 text-center sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center sm:text-left"
+      className="panel grid gap-4 border-warning/25 px-5 py-7 text-center sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center sm:text-left"
     >
-      <div className="mx-auto grid size-12 place-items-center rounded-xl border border-destructive/30 bg-destructive/10 text-destructive">
+      <div className="mx-auto grid size-12 place-items-center rounded-xl border border-warning/30 bg-warning/10 text-warning">
         {notConfigured ? (
           <PlugZap className="size-5" aria-hidden="true" />
         ) : (

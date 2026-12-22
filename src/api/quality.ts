@@ -1,5 +1,5 @@
 import { factoryFetch } from "./client";
-import { list, num, str, unwrap, type Raw } from "./normalize";
+import { asRecord, list, num, str, time, unwrap, type Raw } from "./normalize";
 import type { GateStatus, QualityCheck, QualityReport } from "@/types/factory";
 
 function gate(value: string | null): GateStatus {
@@ -17,7 +17,7 @@ function toCheck(raw: Raw, index: number): QualityCheck {
     name: str(raw, "name", "title", "check") ?? `Check ${index + 1}`,
     status: gate(str(raw, "status", "result", "state")),
     message: str(raw, "message", "description", "detail") ?? "",
-    timestamp: str(raw, "timestamp", "ts", "checkedAt"),
+    timestamp: time(raw, "timestamp", "ts", "checkedAt"),
     ...(evidence ? { evidence } : {}),
   };
 }
@@ -42,7 +42,16 @@ function toReport(payload: unknown, fallbackId: string): QualityReport {
 }
 
 export async function getQualityOverview(): Promise<QualityReport> {
-  return toReport(await factoryFetch<unknown>("/v1/quality"), "quality_overview");
+  const payload = await factoryFetch<unknown>("/v1/quality");
+  // The Factory lists one retrospective per project plus a "global" one; the
+  // overview is the global report (or the first reported) loaded in full.
+  if (Array.isArray(payload) && payload.length > 0) {
+    const entries = payload.map(asRecord);
+    const entry = entries.find((e) => str(e, "projectId") === "global") ?? entries[0] ?? {};
+    const id = str(entry, "projectId", "retrospectiveId", "id");
+    if (id) return getQualityReport(id);
+  }
+  return toReport(payload, "quality_overview");
 }
 
 export async function getQualityReport(id: string): Promise<QualityReport> {

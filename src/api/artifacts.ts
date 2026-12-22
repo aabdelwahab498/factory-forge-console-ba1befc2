@@ -1,5 +1,5 @@
 import { factoryFetch } from "./client";
-import { arrayOf, num, str, unwrap, type Raw } from "./normalize";
+import { arrayOf, num, str, time, unwrap, type Raw } from "./normalize";
 import type { Artifact, ArtifactType } from "@/types/factory";
 
 const TYPES: ArtifactType[] = [
@@ -23,7 +23,7 @@ function toArtifact(raw: Raw, index = 0): Artifact {
     type: (TYPES.find((t) => t === type) ?? "report") as ArtifactType,
     projectId: str(raw, "projectId", "project_id") ?? "",
     projectName: str(raw, "projectName", "project") ?? "—",
-    createdAt: str(raw, "createdAt", "generatedAt", "timestamp") ?? "",
+    createdAt: time(raw, "createdAt", "generatedAt", "timestamp") ?? "",
     sizeBytes: num(raw, "sizeBytes", "size", "bytes"),
     status: (["available", "pending", "expired"].includes(status)
       ? status

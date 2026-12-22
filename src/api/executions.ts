@@ -1,5 +1,5 @@
 import { factoryFetch } from "./client";
-import { arrayOf, list, num, str, strList, unwrap, type Raw } from "./normalize";
+import { arrayOf, asRecord, list, num, str, strList, time, unwrap, type Raw } from "./normalize";
 import type {
   Execution,
   ExecutionDetail,
@@ -71,19 +71,41 @@ function toExecution(raw: Raw, index = 0): Execution {
   return {
     id: str(raw, "id", "executionId", "runId") ?? `execution_${index}`,
     projectId: str(raw, "projectId", "project_id") ?? "",
-    projectName: str(raw, "projectName", "project", "name") ?? "—",
-    workflow: str(raw, "workflow", "pipeline", "workflowName") ?? "—",
+    projectName:
+      str(raw, "projectName", "project", "name") ??
+      str(asRecord(raw["input_payload"] ?? raw["inputPayload"]), "project", "projectName") ??
+      "—",
+    workflow: str(raw, "workflow", "pipeline", "workflowName", "station", "agentName") ?? "—",
     status: executionStatus(str(raw, "status", "state")),
-    startedAt: str(raw, "startedAt", "createdAt", "started") ?? "",
-    durationMs: num(raw, "durationMs", "duration_ms", "elapsedMs"),
+    startedAt: time(raw, "startedAt", "createdAt", "started") ?? "",
+    durationMs: num(raw, "durationMs", "duration_ms", "elapsedMs") ?? seconds(raw),
     quality: gate(str(raw, "quality", "qualityStatus", "gate")),
   };
+}
+
+/** The Factory reports station latency in seconds. */
+function seconds(raw: Raw): number | null {
+  const value = num(raw, "latencySeconds", "durationSeconds");
+  return value == null ? null : Math.round(value * 1000);
+}
+
+/** Logs arrive either as structured entries or as plain text lines. */
+function readLogs(raw: Raw): LogEntry[] {
+  const value = raw["logs"] ?? raw["events"];
+  if (!Array.isArray(value)) return [];
+  const source = str(raw, "station", "agentName") ?? "factory";
+  const ts = time(raw, "completedAt", "startedAt", "createdAt") ?? "";
+  return value.map((entry) =>
+    typeof entry === "string"
+      ? { ts, level: "info" as const, source, message: entry }
+      : toLog(asRecord(entry)),
+  );
 }
 
 function toLog(raw: Raw): LogEntry {
   const level = (str(raw, "level", "severity") ?? "info").toLowerCase();
   return {
-    ts: str(raw, "ts", "timestamp", "time") ?? "",
+    ts: time(raw, "ts", "timestamp", "time") ?? "",
     level: (["debug", "info", "warn", "error"].includes(level)
       ? level
       : "info") as LogEntry["level"],
@@ -97,7 +119,7 @@ function toStep(raw: Raw, index: number): PipelineStep {
     id: str(raw, "id", "key", "stage") ?? `step_${index}`,
     name: str(raw, "name", "title", "stage") ?? `Step ${index + 1}`,
     state: stepState(str(raw, "state", "status")),
-    startedAt: str(raw, "startedAt", "started_at"),
+    startedAt: time(raw, "startedAt", "started_at"),
     durationMs: num(raw, "durationMs", "duration_ms"),
     ...(str(raw, "message", "detail") ? { message: str(raw, "message", "detail") as string } : {}),
   };
@@ -109,13 +131,27 @@ export async function listExecutions(): Promise<Execution[]> {
 
 export async function getExecution(id: string): Promise<ExecutionDetail> {
   const raw = unwrap(await factoryFetch<unknown>(`/v1/executions/${id}`), "execution");
+  const steps = list(raw, "pipeline", "steps", "stages").map(toStep);
+  const station = str(raw, "station");
   return {
     ...toExecution(raw),
     id: str(raw, "id", "executionId", "runId") ?? id,
-    pipeline: list(raw, "pipeline", "steps", "stages").map(toStep),
-    logs: list(raw, "logs", "events").map(toLog),
+    // A run of one station is reported flat; show it as that single step.
+    pipeline:
+      steps.length || !station
+        ? steps
+        : [
+            {
+              id: station,
+              name: station,
+              state: stepState(str(raw, "status", "state")),
+              startedAt: time(raw, "startedAt", "createdAt"),
+              durationMs: seconds(raw),
+            },
+          ],
+    logs: readLogs(raw),
     artifactIds: strList(raw, "artifactIds", "artifacts"),
-    qualityReportId: str(raw, "qualityReportId", "quality_report_id"),
+    qualityReportId: str(raw, "qualityReportId", "quality_report_id", "projectId"),
     errors: list(raw, "errors", "failures").map((e) => ({
       code: str(e, "code", "type") ?? "error",
       stage: str(e, "stage", "step") ?? "—",

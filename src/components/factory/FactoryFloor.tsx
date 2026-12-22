@@ -12,7 +12,6 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { DemoTag } from "./demo";
 
 export const STATIONS = [
   { name: "Plan", icon: GitBranch, subtitle: "Turns intent into a scoped build plan" },
@@ -25,21 +24,17 @@ export const STATIONS = [
 ];
 
 /**
- * A conceptual production map. `activeIndex` highlights a station during the
- * clearly labeled demo simulation; it is never live execution telemetry.
+ * A conceptual production map of the seven stations. It is presentation only
+ * and never stands in for live execution telemetry.
  */
 export function FactoryFloor({
   compact = false,
   busy = false,
-  activeIndex = null,
 }: {
   compact?: boolean;
   busy?: boolean;
-  activeIndex?: number | null;
 }) {
   const [paused, setPaused] = useState(false);
-  const simulating = activeIndex != null;
-  const complete = simulating && activeIndex >= STATIONS.length;
   return (
     <section
       className={cn(
@@ -57,7 +52,6 @@ export function FactoryFloor({
         <div className="min-w-0">
           <p className="mono-label flex flex-wrap items-center gap-2 text-primary">
             The living factory floor
-            {simulating && <DemoTag label="Demo simulation" />}
           </p>
           <h2
             className={cn(
@@ -65,20 +59,12 @@ export function FactoryFloor({
               compact ? "text-xl" : "text-2xl sm:text-3xl",
             )}
           >
-            {complete
-              ? "Demo run complete."
-              : simulating
-                ? "Demo run moving through the line."
-                : busy
-                  ? "Your intent is in production."
-                  : "One intent. An entire production line."}
+            {busy ? "Your intent is in production." : "One intent. An entire production line."}
           </h2>
           <p className="mt-2 max-w-xl text-xs leading-relaxed text-muted-foreground">
-            {simulating
-              ? "A simulated walk through the seven stations. No software is generated in this preview."
-              : busy
-                ? "The Factory is processing your request. Stage results appear as each station reports."
-                : "From the first idea to the final delivery. Every decision belongs to the Factory."}
+            {busy
+              ? "The Factory is processing your request. Stage results appear as each station reports."
+              : "From the first idea to the final delivery. Every decision belongs to the Factory."}
           </p>
         </div>
         <Button
@@ -92,41 +78,17 @@ export function FactoryFloor({
       </div>
       <ol className="relative mt-7 grid grid-cols-2 gap-3 md:grid-cols-7 md:gap-6">
         {STATIONS.map(({ name, icon: Icon, subtitle }, index) => {
-          const state = !simulating
-            ? "idle"
-            : index < activeIndex
-              ? "done"
-              : index === activeIndex
-                ? "running"
-                : "queued";
           return (
             <li
               key={name}
-              data-state={state}
-              className={cn(
-                "station min-w-0 rounded-xl p-3 text-center transition-shadow sm:p-4",
-                state === "running" && "ring-2 ring-primary/70",
-                state === "queued" && "opacity-60",
-              )}
+              data-state="idle"
+              className="station min-w-0 rounded-xl p-3 text-center transition-shadow sm:p-4"
             >
               <div className="mb-3 flex items-center justify-between font-mono text-[9px] text-muted-foreground">
                 <span>0{index + 1}</span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      "size-1.5 rounded-full",
-                      state === "done" && "bg-success",
-                      state === "running" && "pulse-dot bg-live",
-                      state === "queued" && "bg-muted-foreground/50",
-                      state === "idle" && "bg-primary/70",
-                    )}
-                  />
-                  {state === "idle" ? (
-                    <span className="sr-only">Station in the production line</span>
-                  ) : (
-                    <span className="uppercase">{state}</span>
-                  )}
+                  <span aria-hidden="true" className="size-1.5 rounded-full bg-primary/70" />
+                  <span className="sr-only">Station in the production line</span>
                 </span>
               </div>
               <span className="factory-orb mx-auto grid size-11 place-items-center rounded-xl text-primary">

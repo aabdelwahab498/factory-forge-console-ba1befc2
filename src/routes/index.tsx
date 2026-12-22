@@ -11,14 +11,6 @@ import {
 import { MetricCard } from "@/components/factory/MetricCard";
 import { ExecutionTable } from "@/components/factory/ExecutionTable";
 import { HealthIndicator } from "@/components/factory/HealthIndicator";
-import { DEMO_PRESENTATION } from "@/components/factory/DataModeBadge";
-import {
-  DEMO_COMPONENTS,
-  DEMO_QUALITY,
-  DEMO_SNAPSHOT,
-  DemoTag,
-  isDemoFallback,
-} from "@/components/factory/demo";
 import { ErrorState, TableSkeleton } from "@/components/factory/States";
 import { Button } from "@/components/ui/button";
 import { QualityBadge } from "@/components/factory/StatusBadge";
@@ -58,11 +50,9 @@ function OverviewPage() {
   const executions = useExecutions();
   const quality = useQualityOverview();
 
-  const demoSummary = isDemoFallback(summary);
-  const demoQuality = isDemoFallback(quality);
-  const demoHealth = isDemoFallback(health);
   const snapshot = summary.data;
-  const qualityData = quality.data ?? (demoQuality ? DEMO_QUALITY : undefined);
+  const qualityData = quality.data;
+  const factoryStatus = health.data?.status ?? snapshot?.systemStatus;
 
   return (
     <>
@@ -96,79 +86,59 @@ function OverviewPage() {
       </section>
       <FactoryFloor />
 
-      {summary.isError && !demoSummary ? (
+      {summary.isError ? (
         <ErrorState error={summary.error} onRetry={() => void summary.refetch()} />
       ) : (
         <section aria-label="Factory key metrics" className="flex flex-col gap-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="mono-label">System snapshot</h2>
-            <span className="text-xs text-muted-foreground">
-              {demoSummary ? "Sample values · Demo data" : "Reported by the Factory backend"}
-            </span>
+            <span className="text-xs text-muted-foreground">Reported by the Factory backend</span>
           </div>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             <MetricCard
               label="Factory status"
-              demo={DEMO_PRESENTATION}
               loading={summary.isPending && health.isPending}
-              value={
-                DEMO_PRESENTATION ? (
-                  "Healthy"
-                ) : (
-                  <span className="capitalize">
-                    {snapshot?.systemStatus ?? health.data?.status ?? "—"}
-                  </span>
-                )
+              value={<span className="capitalize">{factoryStatus ?? "—"}</span>}
+              hint={
+                health.data?.version && health.data.version !== "—"
+                  ? `Factory v${health.data.version}`
+                  : undefined
               }
-              hint={DEMO_PRESENTATION ? "Demo mode · v1.0-demo" : undefined}
               icon={<ShieldCheck className="size-4" />}
             />
             <MetricCard
               label="Environment"
-              demo={DEMO_PRESENTATION}
-              loading={summary.isPending && health.isPending}
-              value={DEMO_PRESENTATION ? "Demo" : (health.data?.environment ?? "—")}
-              hint={DEMO_PRESENTATION ? "Preview workspace" : undefined}
+              loading={health.isPending}
+              value={health.data?.environment ?? "—"}
+              hint="Connected Factory backend"
               icon={<Globe2 className="size-4" />}
             />
             <MetricCard
               label="Projects"
-              demo={demoSummary}
               loading={summary.isPending}
-              value={snapshot?.totalProjects ?? (demoSummary ? DEMO_SNAPSHOT.projects : "—")}
+              value={snapshot?.totalProjects ?? "—"}
               hint="In the Factory workspace"
               icon={<FolderGit2 className="size-4" />}
             />
             <MetricCard
               label="Agent roles"
-              demo={demoSummary}
               loading={summary.isPending}
-              value={snapshot?.agentRoles ?? (demoSummary ? DEMO_SNAPSHOT.agentRoles : "—")}
+              value={snapshot?.agentRoles ?? "—"}
               hint="One per production station"
               emphasis="primary"
               icon={<Activity className="size-4" />}
             />
             <MetricCard
               label="Pending approvals"
-              demo={demoSummary}
               loading={summary.isPending}
-              value={
-                snapshot?.pendingApprovals ?? (demoSummary ? DEMO_SNAPSHOT.pendingApprovals : "—")
-              }
+              value={snapshot?.pendingApprovals ?? "—"}
               hint="Awaiting a human decision"
               icon={<CheckCircle2 className="size-4" />}
             />
             <MetricCard
               label="Average quality"
-              demo={demoSummary}
               loading={summary.isPending}
-              value={
-                snapshot?.averageQuality != null
-                  ? `${snapshot.averageQuality}%`
-                  : demoSummary
-                    ? `${DEMO_SNAPSHOT.averageQuality}%`
-                    : "—"
-              }
+              value={snapshot?.averageQuality != null ? `${snapshot.averageQuality}%` : "—"}
               hint="Across quality checkpoints"
               icon={<Boxes className="size-4" />}
             />
@@ -200,13 +170,9 @@ function OverviewPage() {
             <h2 id="quality-overview" className="mono-label">
               Quality overview
             </h2>
-            {demoQuality ? (
-              <DemoTag label="Demo data" />
-            ) : (
-              quality.data && <QualityBadge status={quality.data.overall} />
-            )}
+            {quality.data && <QualityBadge status={quality.data.overall} />}
           </div>
-          {quality.isError && !demoQuality ? (
+          {quality.isError ? (
             <div className="mt-4">
               <ErrorState error={quality.error} onRetry={() => void quality.refetch()} />
             </div>
@@ -230,21 +196,8 @@ function OverviewPage() {
             <h2 id="factory-health" className="mono-label">
               Factory health
             </h2>
-            {demoHealth && <DemoTag label="Demo data" />}
           </div>
-          {demoHealth ? (
-            <ul className="mt-3 divide-y divide-border">
-              {DEMO_COMPONENTS.map((name) => (
-                <li key={name} className="flex items-center justify-between gap-3 py-2.5 text-sm">
-                  <span className="min-w-0 truncate">{name}</span>
-                  <span className="inline-flex shrink-0 items-center gap-2 text-xs text-muted-foreground">
-                    <span className="size-2 rounded-full bg-primary" aria-hidden="true" />
-                    Sample · healthy
-                  </span>
-                </li>
-              ))}
-            </ul>
-          ) : health.isError ? (
+          {health.isError ? (
             <div className="mt-4">
               <ErrorState error={health.error} onRetry={() => void health.refetch()} />
             </div>
